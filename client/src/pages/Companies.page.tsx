@@ -44,7 +44,7 @@ export function Companies() {
                 isEditModalVisible,
             }) => (
                 <Fragment>
-                    <main>
+                    <main style={{ minWidth: 0, width: '100%' }}>
                         <Row justify="space-between" align="middle">
                             <Typography.Title level={3}>
                                 Empresas
@@ -62,6 +62,7 @@ export function Companies() {
                             columns={COLUMNS}
                             dataSource={companies}
                             loading={isLoading}
+                            scroll={{ x: 680 }}
                         />
                     </main>
 

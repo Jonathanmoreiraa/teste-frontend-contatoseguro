@@ -1,0 +1,31 @@
+.record-details,
+.record-details > section {
+    min-width: 0;
+}
+
+.involvement-person-options .ant-select-item-option-content {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 575px) {
+    .record-details .ant-alert {
+        flex-wrap: wrap;
+    }
+
+    .record-details .ant-alert-content {
+        min-width: 0;
+    }
+
+    .record-details .ant-alert-action {
+        margin-inline-start: 0;
+        max-width: 100%;
+    }
+
+    .record-details .ant-btn {
+        max-width: 100%;
+        height: auto;
+        min-height: 32px;
+        white-space: normal;
+    }
+}

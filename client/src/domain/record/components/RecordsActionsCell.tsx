@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 
 import { App, Button, Popconfirm, Space } from 'antd';
 
-import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
+import { DeleteOutlined, EditOutlined, ProfileOutlined } from '@ant-design/icons';
 import { handleServiceError, hasServiceError } from '@domain/@shared/service.helper';
 import { sleep } from '@domain/@shared/sleep';
 
@@ -43,6 +44,15 @@ export function RecordsActionsCell({ record }: Props) {
 
     return (
         <Space size="middle">
+            <Link
+                to={`/records/${record.id}`}
+                title="Ver detalhes"
+                aria-label={`Ver detalhes do relato #${record.id}`}
+                style={{ color: 'rgba(0,0,0,0.88)' }}
+            >
+                <ProfileOutlined />
+            </Link>
+
             <Button
                 type="text"
                 icon={<EditOutlined />}

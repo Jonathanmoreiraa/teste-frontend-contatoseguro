@@ -16,3 +16,10 @@ export namespace Record {
         deleted_at: string | null;
     };
 }
+
+export const RECORD_STATUS_LABELS: Record<Record.Status, string> = {
+    awaiting_investigation: 'Aguardando investigação',
+    investigation_in_progress: 'Investigação em andamento',
+    resolved: 'Resolvido',
+    archived: 'Arquivado',
+};
