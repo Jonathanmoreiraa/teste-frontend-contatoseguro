@@ -28,7 +28,7 @@ Os caminhos de código são relativos à raiz do repositório. **Criar** indica 
 
 - [x] Consultar `git status --short --branch` na raiz e registrar alterações locais relevantes, preservando o trabalho existente.
 - [x] Executar tipos, lint, testes e build conforme a seção 5. Registrar o resultado de cada comando e distinguir falhas observadas de verificações indisponíveis.
-- [ ] Verificar a abertura do Dashboard e os fluxos existentes de consulta, cadastro, edição e exclusão de Empresas e Relatos com dados fictícios. Se o ambiente de validação estiver indisponível, registrar a pendência até que os resultados da execução manual estejam disponíveis.
+- [x] Verificar a abertura do Dashboard e os fluxos existentes de consulta, cadastro, edição e exclusão de Empresas e Relatos com dados fictícios. Se o ambiente de validação estiver indisponível, registrar a pendência até que os resultados da execução manual estejam disponíveis.
 
 **Aceitação e verificação:** linha de base registrada com resultados e limitações. Problemas preexistentes fora do escopo não recebem correção automática. Impedimentos que inviabilizem a validação de um requisito ou a distinção de uma regressão bloqueiam o avanço até serem resolvidos.
 
@@ -40,9 +40,9 @@ Os caminhos de código são relativos à raiz do repositório. **Criar** indica 
 
 **Criar:** `client/src/domain/person/person.type.ts`, `cpf.ts` e `cpf.test.ts` no mesmo diretório, e `client/src/domain/person/api/list-people.service.ts` e `create-person.service.ts` no mesmo diretório de API. **Reutilizar:** camada compartilhada de requisições.
 
-- [ ] Modelar pessoa com ID numérico, nome, CPF como string, e-mail, data de nascimento e metadados do contrato. Tipar o payload de cadastro com os quatro campos obrigatórios. Implementar `listPeople()` para `GET /people` e `createPerson(input)` para `POST /people`, lendo respectivamente `data.people` e `data.person` no sucesso.
-- [ ] Escrever primeiro os testes Vitest para `normalizeCpf(value: string): string | null`, cobrindo máscara, zeros à esquerda, espaços externos e rejeição de letras, pontuação fora da máscara ou comprimento incorreto. Executar `pnpm test` e confirmar que os novos casos falham pelo comportamento ainda ausente.
-- [ ] Implementar a normalização e executar novamente a suíte. Aceitar 11 dígitos ou máscara `000.000.000-00` após remover espaços das extremidades. Retornar os dígitos como string ou `null` para entrada inválida. Reusar a função na busca exata posterior. Evitar regras de dígitos verificadores e registros de payload em logs.
+- [x] Modelar pessoa com ID numérico, nome, CPF como string, e-mail, data de nascimento e metadados do contrato. Tipar o payload de cadastro com os quatro campos obrigatórios. Implementar `listPeople()` para `GET /people` e `createPerson(input)` para `POST /people`, lendo respectivamente `data.people` e `data.person` no sucesso.
+- [x] Escrever primeiro os testes Vitest para `normalizeCpf(value: string): string | null`, cobrindo máscara, zeros à esquerda, espaços externos e rejeição de letras, pontuação fora da máscara ou comprimento incorreto. Executar `pnpm test` e confirmar que os novos casos falham pelo comportamento ainda ausente.
+- [x] Implementar a normalização e executar novamente a suíte. Aceitar 11 dígitos ou máscara `000.000.000-00` após remover espaços das extremidades. Retornar os dígitos como string ou `null` para entrada inválida. Reusar a função na busca exata posterior. Evitar regras de dígitos verificadores e registros de payload em logs.
 
 **Aceitação e verificação:** `pnpm test` e a verificação de tipos passam. As duas apresentações do mesmo CPF geram a mesma string de 11 dígitos, preservando zeros à esquerda.
 

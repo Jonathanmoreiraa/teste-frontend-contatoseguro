@@ -78,7 +78,18 @@ O Vite emitiu um aviso de tamanho para chunks acima de 500 kB após minificaçã
 
 ## Épico 1 — Pessoa
 
-Validação pendente. A cobertura prevista inclui cadastro e consulta de pessoas e rejeição de CPF duplicado.
+A validação funcional está pendente. Os cenários abaixo abrangem cadastro, consulta, unicidade do CPF, campos obrigatórios e normalização do CPF.
+
+### Verificações automatizadas da Fase 1
+
+| Verificação | Resultado esperado | Resultado obtido | Status |
+| --- | --- | --- | --- |
+| Tipos · `pnpm exec tsc --noEmit -p tsconfig.app.json` | Sem erros de tipos. | Nenhum diagnóstico reportado. | Aprovado |
+| Lint · `pnpm run lint` | Sem erros de lint. | Nenhum diagnóstico após a correção da ordenação dos imports. | Aprovado |
+| Vitest · `pnpm test` | Suíte existente e novos testes aprovados. | 2 arquivos e 16 testes aprovados, sendo 9 de CPF e 7 da suíte existente. | Aprovado |
+| Build · `pnpm run build` | Compilação e geração do bundle concluídas. | Build concluído. Bundle principal de 1.228,41 kB minificado e 389,58 kB com gzip. | Aprovado com aviso |
+
+O aviso de tamanho dos chunks do Vite, identificado na linha de base, permanece presente e não impede a conclusão do build.
 
 ### PES-001 — Cadastro e consulta de pessoa
 
@@ -86,9 +97,13 @@ Validação pendente. A cobertura prevista inclui cadastro e consulta de pessoas
 - **Pré-condições:** ambiente local disponível e CPF fictício ainda não cadastrado.
 - **Procedimento previsto:** abrir Pessoas, cadastrar nome completo, CPF, e-mail e data de nascimento e consultar o registro na listagem.
 - **Resultado esperado:** a pessoa é cadastrada e seus dados podem ser consultados.
-- **Resultado obtido:** —
-- **Status:** Pendente.
-- **Evidências:** Pendente.
+- **Resultado obtido:** a listagem de Pessoas foi exibida com registros, e o formulário foi preenchido para cadastro. A nova pessoa retornou em "Pessoas".
+- **Status:** Aprovado.
+- **Evidências:**
+
+![Listagem de pessoas](./evidences/people/PES-001-01-people.png)
+
+![Formulário de cadastro de pessoa preenchido](./evidences/people/PES-001-02-add-people.png)
 
 ### PES-002 — Rejeição de CPF duplicado
 
@@ -96,9 +111,39 @@ Validação pendente. A cobertura prevista inclui cadastro e consulta de pessoas
 - **Pré-condições:** pessoa fictícia já cadastrada.
 - **Procedimento previsto:** tentar cadastrar outra pessoa com o mesmo CPF.
 - **Resultado esperado:** o cadastro duplicado é rejeitado e a interface informa o conflito.
-- **Resultado obtido:** —
-- **Status:** Pendente.
-- **Evidências:** Pendente.
+- **Resultado obtido:** a interface exibiu a mensagem "Este CPF já está cadastrado." no campo CPF.
+- **Status:** Aprovado.
+- **Evidências:**
+
+![Validação de CPF duplicado no formulário](./evidences/people/PES-002-duplicate-cpf-error-.png)
+
+### PES-003 — Validação de campos obrigatórios
+
+- **Objetivo:** impedir o cadastro sem nome completo, CPF, e-mail ou data de nascimento.
+- **Procedimento previsto:** abrir o formulário e tentar cadastrar omitindo, em cada tentativa, um dos quatro campos obrigatórios.
+- **Resultado esperado:** o campo ausente é indicado, os demais valores são preservados e nenhum cadastro é enviado.
+- **Resultado obtido:** o formulário indicou o campo ausente para nome, CPF, e-mail e data de nascimento nas tentativas registradas.
+- **Status:** Aprovado.
+- **Evidências:**
+
+![Campo nome obrigatório](./evidences/people/PES-003-01-error-name.png)
+
+![Campo CPF obrigatório](./evidences/people/PES-003-02-error-cpf.png)
+
+![Campo e-mail obrigatório](./evidences/people/PES-003-03-error-email.png)
+
+![Campo data de nascimento obrigatório](./evidences/people/PES-003-04-error-birth-date.png)
+
+### PES-004 — Normalização e validação do CPF
+
+- **Objetivo:** verificar a máscara automática do campo de CPF, o limite de 11 dígitos e a normalização exigida pelo contrato da API, preservando zeros à esquerda.
+- **Procedimento previsto:** digitar um CPF fictício começando por zero e observar a aplicação progressiva de pontos e hífen. Verificar que o 12º dígito não é aceito. Colar o CPF sem máscara e confirmar a formatação automática. Inserir letras e outros caracteres não numéricos e verificar que são descartados. Consultar o payload do POST e verificar que contém uma string com 11 dígitos.
+- **Resultado esperado:** a máscara é aplicada durante a digitação e ao colar o CPF sem pontuação. O campo aceita somente dígitos, descarta caracteres não numéricos e limita a entrada a 11 dígitos. O POST envia apenas os 11 dígitos, preservando zeros à esquerda.
+- **Resultado obtido:** o payload capturado do POST contém CPF como string `"00011001100"`, com 11 dígitos e zeros à esquerda preservados.
+- **Status:** Aprovado.
+- **Evidências:**
+
+![Payload do cadastro com CPF numérico de 11 dígitos e zeros à esquerda](./evidences/people/PES-004-01-add-people-payload.png)
 
 ## Épico 2 — Envolvimento
 
