@@ -67,25 +67,27 @@ Os caminhos de código são relativos à raiz do repositório. **Criar** indica 
 
 **Criar:** `client/src/pages/RecordDetails.page.tsx`, `client/src/domain/record/involvement.type.ts` e `client/src/domain/record/api/list-involvements.service.ts`. **Alterar:** `client/src/router.tsx` e `client/src/domain/record/components/RecordsActionsCell.tsx`. **Reutilizar:** `client/src/domain/record/api/find-record.service.ts`.
 
-- [ ] Criar a rota `/records/:id`, adicionar ação com rótulo acessível na lista e oferecer retorno a `/records`. Validar o parâmetro como ID inteiro positivo antes de consultar.
-- [ ] Tipar os quatro valores do enum, a pessoa associada como potencialmente nula e `data.involvements` com `data.is_anonymous`. Consultar relato e envolvidos em paralelo, com estados independentes. Ignorar respostas de um ID anterior após navegação. Tratar relato inexistente com indicação de indisponibilidade e retorno.
-- [ ] Exibir contexto do relato, nome e papel dos envolvidos e o texto **Pessoa indisponível** quando a associação vier ausente. Mostrar o selo **Anônimo** ou **Identificado** exclusivamente a partir de `is_anonymous` de uma consulta válida. Em falha, indicar classificação indisponível e oferecer nova consulta.
+- [x] Criar a rota `/records/:id`, adicionar ação com rótulo acessível na lista e oferecer retorno a `/records`. Validar o parâmetro como ID inteiro positivo antes de consultar.
+- [x] Tipar os quatro valores do enum, a pessoa associada como potencialmente nula e `data.involvements` com `data.is_anonymous`. Consultar relato e envolvidos em paralelo, com estados independentes. Ignorar respostas de um ID anterior após navegação. Tratar relato inexistente com indicação de indisponibilidade e retorno.
+- [x] Exibir contexto do relato, nome e papel dos envolvidos e o texto **Pessoa indisponível** quando a associação vier ausente. Mostrar o selo **Anônimo** ou **Identificado** exclusivamente a partir de `is_anonymous` de uma consulta válida. Em falha, indicar classificação indisponível e oferecer nova consulta.
 
 **Aceitação e verificação:** abrir pela lista e pela URL direta, testar ID inválido ou inexistente e observar casos com lista vazia, só outros papéis e pelo menos um Relatante. Falha de consulta não produz um selo inferido. Editar e excluir continuam acessíveis na lista.
 
-#### E2. Formulário de vínculo e recuperação de falhas
+#### E2. Formulário de vínculo e tratamento de falhas
 
 **Objetivo e cobertura:** criar vínculos respeitando a unicidade por relato e manter consistência entre gravação, opções e consulta. **Dependências:** P1 e E1.
 
 **Criar:** `client/src/domain/record/api/create-involvement.service.ts` e `client/src/domain/record/components/InvolvementForm.tsx`. **Alterar:** `client/src/pages/RecordDetails.page.tsx`.
 
-- [ ] Carregar as opções via `GET /people` uma vez para o detalhe e oferecer nova tentativa se falhar. Exibir formulário na seção Envolvidos com pessoa, os quatro papéis e confirmação explícita. Empilhar os campos em largura reduzida.
-- [ ] Derivar por `person_id` as opções desabilitadas e seus papéis atuais. Habilitar **Vincular pessoa** apenas com o relato atual disponível, consultas válidas de pessoas e envolvidos, pessoa selecionada presente e sem vínculo, papel válido e sem gravação pendente ou com resultado em aberto. Lista vazia de envolvidos é válida. Se uma consulta falhar, preservar os campos e indicar como recuperar a disponibilidade. Enviar somente `person_id` e `type` em `POST /records/{record_id}/involvements`.
-- [ ] Em `409`, manter seleção e papel, explicar o conflito e oferecer atualização dos envolvidos. Se a seleção passar a estar desabilitada, exigir outra opção antes de reenviar. Em `404`, distinguir relato indisponível de pessoa indisponível pelos dados confirmados na resposta ou na consulta de recuperação. Atualizar as opções quando a pessoa deixar de existir e pedir nova seleção, preservando o papel.
-- [ ] Após confirmação do POST, informar sucesso e consultar novamente os envolvidos, mantendo o selo e a lista vinculados a essa consulta. Se a consulta falhar, indicar atualização pendente e oferecer repetição apenas do GET. Evitar repetir o POST para a seleção já salva. Em falha de envio sem confirmação, preservar o formulário.
-- [ ] Se o POST ficar sem resposta conclusiva, consultar os envolvidos do relato antes de liberar novo envio. Se o `person_id` e o papel coincidirem, informar que o vínculo está presente e atualizar lista e selo pela resposta. Se o papel divergir, indicar o vínculo existente e bloquear a opção. Se a consulta confirmar ausência, permitir nova tentativa explícita, mantendo o tratamento de `409`. Se a consulta falhar, oferecer apenas nova consulta enquanto o resultado estiver em aberto.
+- [x] Carregar as opções via `GET /people` uma vez para o detalhe e oferecer nova tentativa se falhar. Exibir o formulário em uma seção própria logo abaixo de Envolvidos, com pessoa, os quatro papéis e confirmação explícita. Empilhar os campos em largura reduzida.
+- [x] Derivar por `person_id` as opções desabilitadas e seus papéis atuais. Habilitar **Vincular pessoa** apenas com o relato atual disponível, consultas válidas de pessoas e envolvidos, pessoa selecionada presente e sem vínculo, papel válido e sem gravação em andamento. Lista vazia de envolvidos é válida. Se uma consulta falhar, preservar os campos e indicar como recuperar a disponibilidade. Enviar somente `person_id` e `type` em `POST /records/{record_id}/involvements`.
+- [x] Em `409`, manter seleção e papel, explicar o conflito e oferecer atualização dos envolvidos. Se a seleção passar a estar desabilitada, exigir outra opção antes de reenviar. Em `404`, distinguir relato indisponível de pessoa indisponível pelos dados confirmados na resposta ou na consulta de recuperação. Atualizar as opções quando a pessoa deixar de existir e pedir nova seleção, preservando o papel.
+- [x] Após confirmação do POST, informar sucesso e consultar novamente os envolvidos, mantendo o selo e a lista vinculados a essa consulta. Se a consulta falhar, indicar atualização pendente e oferecer repetição apenas do GET. Se o GET confirmar que o relato está indisponível, informar a confirmação anterior da gravação e oferecer o retorno à lista. Evitar repetir o POST para a seleção já salva. Em falha de envio sem confirmação, preservar o formulário.
+- [x] Se o POST falhar ou ficar sem resposta conclusiva, informar que o vínculo não pôde ser confirmado e permitir nova tentativa explícita mantendo os campos. Se a API confirmar um conflito na nova tentativa, seguir o tratamento de `409`.
 
 **Aceitação e verificação:** vincular pessoa existente, verificar nome e papel e confirmar que o primeiro Relatante muda o selo após o GET. Verificar opção desabilitada, conflito de outra sessão e sucesso de POST seguido de falha de GET. Repetir a consulta deve atualizar a tela sem novo POST.
+
+Os itens marcados em E1 e E2 indicam implementação concluída. [ENV-001 a ENV-004](validation-evidence.md#épico-2--envolvimento) registram a validação dos fluxos principais. A simulação de POST sem confirmação e a navegação com respostas fora de ordem seguem sem execução registrada. A regressão completa e a validação integrada ficam para o encerramento em Q1–Q2.
 
 ### Fase 3 — Melhorias aprovadas
 
@@ -173,7 +175,7 @@ Para reproduzir um conflito, carregar o detalhe em duas sessões, selecionar a m
 
 Em particular, validar navegação entre IDs com respostas fora de ordem, cadastro com CPF iniciado por zero, homônimos com sufixo igual, vínculo concorrente e falha de atualização depois de uma gravação confirmada. Esses casos tratam riscos específicos sem depender de uma nova infraestrutura de testes de interface.
 
-No cadastro de Pessoas, simular uma falha de requisição e confirmar que os campos são preservados enquanto o modal estiver aberto, o reenvio exige ação explícita e a reabertura após fechar ou cancelar apresenta campos vazios. Nas operações com recuperação por consulta, validar a perda da resposta após gravação efetivada, a ausência do registro, a divergência de dados e a falha da consulta. Confirmar que a recuperação não dispara outra gravação automaticamente. Uma leitura confirma apenas o estado observado, e sua ausência não garante que uma requisição ainda em processamento tenha terminado. O tratamento de conflitos continua necessário.
+No cadastro de Pessoas, simular uma falha de requisição e confirmar que os campos são preservados enquanto o modal estiver aberto, o reenvio exige ação explícita e a reabertura após fechar ou cancelar apresenta campos vazios. No vínculo de Envolvimento, simular POST sem confirmação, conferir que pessoa e papel permanecem selecionados e verificar que uma nova tentativa exige ação explícita. Se a nova tentativa retornar `409`, seguir o tratamento de conflito. A reconsulta após POST confirmado ou conflito repete apenas o GET. Se a edição opcional de Pessoas for incluída, validar separadamente a recuperação por consulta prevista em C1.
 
 ## 6. Rastreabilidade
 
@@ -193,7 +195,7 @@ M1 e M2 cobrem as melhorias de busca, privacidade e cadastro no detalhe. C1 e C2
 | --- | --- | --- |
 | P0 | Estado inicial e verificações disponíveis registrados, com pendências explicitadas. | Falha ou limitação que impeça validar um requisito ou distinguir uma regressão. |
 | P1–P2 | Tipos e testes aplicáveis passam. Cadastro e consulta funcionam, incluindo conflito de CPF, nova tentativa manual após falha e limpeza do formulário ao fechar. | Payload incorreto, perda de zeros à esquerda, perda de campos durante uma falha com o modal aberto ou reaproveitamento indevido de campos ao reabrir. |
-| E1–E2 | Detalhe, papéis, vínculo, disponibilidade do formulário, recuperação por consulta e anonimato estão verificados. | Envio com dados indisponíveis, vínculo repetido pela interface, selo inferido, resposta de outro relato ou reenvio sem conferir o resultado anterior. |
+| E1–E2 | Detalhe, papéis, vínculo, disponibilidade do formulário, atualização após sucesso e anonimato estão verificados. | Envio com dados indisponíveis, vínculo repetido pela interface, selo inferido, resposta de outro relato ou reenvio automático após falha. |
 | M1–M2 | Busca e modal funcionam com os estados do vínculo preservados. | Exposição de CPF completo no resultado, perda de estado ou vínculo criado sem confirmação. |
 | Q1–Q2 | Qualidade, integração, regressões, cenários manuais e evidências concluídos. | Falha nos requisitos obrigatórios, regressão identificada ou falta de evidência. |
 

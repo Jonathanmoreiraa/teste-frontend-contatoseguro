@@ -82,7 +82,7 @@ Os cenários abaixo registram a validação de cadastro, consulta, unicidade do 
 
 ### Verificações automatizadas da Fase 1
 
-Verificações da versão revisada executadas no serviço `frontend` do ambiente Docker local.
+Verificações executadas no serviço `frontend` do ambiente Docker local.
 
 | Verificação | Resultado esperado | Resultado obtido | Status |
 | --- | --- | --- | --- |
@@ -90,8 +90,6 @@ Verificações da versão revisada executadas no serviço `frontend` do ambiente
 | Lint · `pnpm run lint --fix` | Sem erros de lint. | Execução concluída sem diagnósticos reportados. | Aprovado |
 | Vitest · `pnpm test` | Suíte existente e novos testes aprovados. | 26 testes aprovados em 4 arquivos: 17 de CPF, 2 dos serviços de Pessoas e 7 do helper compartilhado. | Aprovado |
 | Build · `pnpm run build` | Compilação e geração do bundle concluídas. | Compilação concluída com sucesso, conforme validação no ambiente local. | Aprovado |
-
-Na execução anterior da Fase 1, o Vite concluiu o build com aviso de tamanho de chunk. O bundle principal tinha 1.228,41 kB minificado e 389,58 kB com gzip. Não há registro das métricas ou dos avisos da execução mais recente.
 
 ### PES-001 — Cadastro e consulta de pessoa
 
@@ -107,7 +105,7 @@ Na execução anterior da Fase 1, o Vite concluiu o build com aviso de tamanho d
 
 ![Formulário de cadastro de pessoa preenchido](./evidences/people/PES-001-02-add-people.png)
 
-#### Revalidação do modal de cadastro
+#### Comportamento do formulário em caso de falha e reabertura
 
 - **Passos executados:** cancelar ou fechar o modal preenchido e abri-lo novamente. Verificar a preservação dos campos após falha com o modal aberto, a nova tentativa manual e o fechamento após cadastro válido.
 - **Resultado esperado:** ao reabrir após fechar, cancelar ou concluir o cadastro, o formulário está vazio. Em caso de falha, os dados permanecem disponíveis enquanto o modal estiver aberto, sem reenvio automático. Após sucesso, a pessoa aparece na listagem.
@@ -159,46 +157,98 @@ Na execução anterior da Fase 1, o Vite concluiu o build com aviso de tamanho d
 
 ## Épico 2 — Envolvimento
 
-Validação pendente. A cobertura prevista inclui criação e consulta de vínculos, rejeição de duplicatas no mesmo relato e indicação de anonimato com base na resposta da API.
+Validação manual registrada nos cenários abaixo.
 
-### ENV-001 — Criação e consulta de vínculo
+### Verificações automatizadas da Fase 2
 
-- **Objetivo:** validar o registro e a consulta do papel de uma pessoa no relato.
-- **Pré-condições:** relato fictício e pessoa cadastrada sem vínculo com esse relato.
-- **Procedimento previsto:** abrir o detalhe do relato, selecionar a pessoa e um papel, confirmar o vínculo e consultar a lista de envolvidos.
-- **Resultado esperado:** a pessoa e o papel selecionado são exibidos na lista.
-- **Resultado obtido:** —
-- **Status:** Pendente.
-- **Evidências:** Pendente.
+| Verificação | Resultado esperado | Resultado obtido | Status |
+| --- | --- | --- | --- |
+| Asserções isoladas no Node.js | Validar os dados de envolvimento e verificar comportamentos específicos com simulação. | 13 asserções de domínio aprovadas, incluindo IDs inválidos, vínculos de outro relato, papéis inválidos e respostas sem classificação. As verificações com simulação confirmaram os atributos de acessibilidade do botão do menu, a associação do erro `404` ao campo Pessoa e os avisos após a gravação. | Aprovado |
+| Tipos · `docker compose exec frontend pnpm exec tsc --noEmit -p tsconfig.app.json` | Verificação concluída sem erros de tipo. | Nenhum diagnóstico reportado. | Aprovado |
+| Vitest · `docker compose exec frontend pnpm test` | Suíte completa aprovada. | 39 testes aprovados em 6 arquivos, em 6,40 s, incluindo 11 de domínio e 2 de serviços da Fase 2. | Aprovado |
+| Lint · `docker compose exec frontend pnpm run lint --fix` | Execução concluída sem erros de lint. | Nenhum diagnóstico reportado. | Aprovado |
+| Build · `docker compose exec frontend pnpm run build` | Compilação TypeScript e geração do bundle concluídas. | Build concluído em 5 min 8 s, com 3.893 módulos transformados. O bundle JavaScript principal ficou com 1.301,07 kB minificado e 409,63 kB com gzip. O Vite emitiu aviso de chunk acima de 500 kB. | Aprovado com aviso |
 
-### ENV-002 — Prevenção de vínculo duplicado
+### ENV-001 — Cadastro e consulta de envolvimentos
 
-- **Objetivo:** validar a regra de um vínculo por pessoa no mesmo relato.
-- **Pré-condições:** pessoa já vinculada ao relato fictício.
-- **Procedimento previsto:** verificar a opção desabilitada e seu papel atual. Para verificar o conflito da API, abrir o detalhe em duas sessões antes de vincular outra pessoa fictícia. Confirmar o vínculo na primeira sessão e tentar confirmá-lo na segunda, com a lista desatualizada.
-- **Resultado esperado:** a interface impede a seleção quando o vínculo já é conhecido. A API rejeita a duplicata na sessão desatualizada e a interface informa o conflito.
-- **Resultado obtido:** —
-- **Status:** Pendente.
-- **Evidências:** Pendente.
+- **Objetivo:** validar o cadastro e a consulta do envolvimento de uma pessoa em relatos distintos.
+- **Pré-condições:** dois relatos disponíveis e pessoa cadastrada sem vínculo com eles.
+- **Passos executados:** vincular Fulano ao relato nº 2 como Relatante e ao relato nº 1 como Testemunha. Consultar a tabela de envolvidos de cada relato após a submissão.
+- **Resultado esperado:** a mesma pessoa pode ser vinculada a relatos diferentes, e cada relato exibe o papel escolhido para aquele vínculo.
+- **Resultado obtido:** Fulano foi exibido como Relatante no relato nº 2 e como Testemunha no relato nº 1, confirmando a reutilização da mesma pessoa com papéis distintos.
+- **Status:** Aprovado.
+- **Evidências:**
 
-### ENV-003 — Indicação de anonimato
+![Fulano listado como Relatante no relato nº 2](./evidences/people/ENV-001-01-fulano-selected-rapporteur.png)
 
-- **Objetivo:** validar a classificação de anonimato conforme a resposta da API.
-- **Pré-condições:** relato fictício sem envolvidos e pessoas disponíveis para vinculação.
-- **Procedimento previsto:** consultar o selo com a lista vazia, repetir a consulta após incluir uma pessoa com papel diferente de Relatante e verificar o selo após incluir o primeiro Relatante.
+![Fulano listado como Testemunha no relato nº 1](./evidences/people/ENV-001-02-fulano-selected-witness.png)
+
+### ENV-002 — Prevenção de vínculos duplicados
+
+- **Objetivo:** verificar a prevenção de duplicidade no fluxo convencional da interface e a rejeição do POST pela API quando a lista de envolvidos está desatualizada.
+- **Pré-condições:** pessoa já vinculada ao relato para verificar o bloqueio no seletor. Para o teste da API, abrir o mesmo relato em duas abas com a lista carregada antes de gravar o vínculo.
+- **Passos executados:** abrir o seletor de pessoas no relato que já contém Fulano e verificar a opção correspondente. Após um vínculo, verificar a disponibilidade do botão **Vincular pessoa** antes de preencher uma nova combinação válida.
+- **Resultado esperado:** pessoas já vinculadas ficam desabilitadas no seletor, com indicação do papel atual. O botão permanece desabilitado até que exista uma nova seleção válida.
+- **Resultado obtido:** Fulano ficou desabilitado no seletor e identificado como Testemunha. O botão de vinculação permaneceu desabilitado sem dados válidos para nova submissão. A interface impediu a tentativa de duplicidade pelo fluxo convencional.
+- **Status:** Aprovado.
+- **Evidências:**
+
+![Opção de Fulano desabilitada no seletor, com indicação do papel atual](./evidences/people/ENV-002-01-fulano-disabled.png)
+
+![Botão Vincular pessoa desabilitado com Pessoa 2 selecionada, já vinculada como Testemunha](./evidences/people/ENV-002-02-fulano-button%20disabled.png)
+
+#### Conflito com a consulta desatualizada
+
+- **Passos executados:** abrir o relato nº 5 em duas abas. Vincular a pessoa em uma aba e, sem atualizar a consulta na outra, tentar vincular novamente a mesma pessoa. Conferir o status do POST no painel de rede e o estado do formulário após a resposta. Acionar **Consultar novamente** e conferir o aviso e a lista atualizada.
+- **Resultado esperado:** a API rejeita o segundo POST com HTTP `409 Conflict`. A interface preserva a pessoa e o papel selecionados, informa a duplicidade, desabilita **Vincular pessoa** e oferece **Consultar novamente**. A ação repete apenas a consulta e a tabela volta a exibir um único vínculo para a pessoa, com o papel já salvo.
+- **Resultado obtido:** o POST para `/records/5/involvements` retornou HTTP `409 Conflict`. O aviso de duplicidade e a ação **Consultar novamente** foram exibidos. A seleção de **Pessoa 2** como **Testemunha** foi preservada e o botão **Vincular pessoa** ficou desabilitado. Após a reconsulta, a lista foi atualizada, o vínculo permaneceu único com o papel salvo e a interface exibiu **O vínculo anterior foi recusado por duplicidade.**
+- **Status:** Aprovado. A prevenção de duplicidade foi validada pela interface e pela API, incluindo a atualização da lista após o conflito.
+- **Evidências:**
+
+![POST de vínculo rejeitado com HTTP 409, aviso de duplicidade, ação Consultar novamente e campos preservados](./evidences/people/ENV-002-03-error-409.png)
+
+![Lista de envolvidos atualizada após a reconsulta, com o vínculo único e o aviso de que a tentativa anterior foi recusada por duplicidade](./evidences/people/ENV-002-04-conflict-refresh.png)
+
+### ENV-003 — Classificação de anonimato
+
+- **Objetivo:** validar a classificação de anonimato exibida conforme a resposta da API.
+- **Pré-condições:** relato sem envolvidos e pessoas disponíveis para vinculação.
+- **Passos executados:** consultar o selo do relato nº 5 com a lista vazia. Repetir a consulta após vincular pessoas com papéis diferentes de Relatante e após vincular o primeiro Relatante.
 - **Resultado esperado:** o selo exibe **Anônimo** nos dois primeiros estados e **Identificado** após a inclusão do Relatante.
-- **Resultado obtido:** —
-- **Status:** Pendente.
-- **Evidências:** Pendente.
+- **Resultado obtido:** o selo exibiu **Anônimo** com a lista vazia e permaneceu assim com apenas os papéis Vítima e Denunciado. Após a inclusão do primeiro Relatante, a tela exibiu **Identificado**.
+- **Status:** Aprovado.
+- **Evidências:**
+
+![Relato nº 5 classificado como Anônimo com a lista de envolvidos vazia](./evidences/people/ENV-003-01-report-without-any-involvement.png)
+
+![Relato nº 5 ainda classificado como Anônimo com envolvidos e sem Relatante](./evidences/people/ENV-003-02-report-without-rapporteur.png)
+
+![Relato nº 5 classificado como Identificado após o primeiro vínculo de Relatante](./evidences/people/ENV-003-03-report-with-rapporteur.png)
+
+### ENV-004 — Validações complementares
+
+- **Objetivo:** verificar a indisponibilidade do relato, a validação do formulário, a recuperação da consulta e a usabilidade em largura reduzida.
+- **Pré-condições:** ambiente local disponível e controle da falha de consulta após a gravação.
+- **Passos executados:** acessar diretamente um identificador sem relato disponível. Conferir a habilitação do botão com campos incompletos e com os dois campos válidos. Concluir um POST de vínculo, interromper o GET subsequente de envolvidos e restabelecer a conexão antes de acionar **Consultar novamente**. Verificar a navegação rápida entre relatos, o uso em largura reduzida, a navegação por teclado e o acesso às ações de editar e excluir na listagem.
+- **Resultado esperado:** relato indisponível apresenta aviso e ação de retorno. A interface impede o envio incompleto. Se o vínculo for salvo e a consulta falhar, a tela diferencia a gravação confirmada da atualização pendente e permite consultar novamente. A navegação entre relatos mantém os dados do relato atual, e os controles e tabelas permanecem utilizáveis em largura reduzida.
+- **Resultado obtido:** o acesso ao relato nº 6 exibiu **Relato indisponível** e a ação de retorno. O botão de vínculo foi habilitado somente com os dois campos válidos. O vínculo foi salvo, mas a falha no GET gerou o aviso de atualização pendente. Após restabelecer a conexão e repetir a consulta, o GET retornou HTTP 200 e a tabela exibiu os envolvidos corretamente. Na navegação entre relatos, a tela manteve os dados do relato atual. A interface permaneceu operável em largura reduzida. A navegação por teclado e as ações da listagem permaneceram disponíveis.
+- **Status:** Aprovado.
+- **Evidências:**
+
+![Aviso de relato indisponível e ação Voltar para relatos](./evidences/people/ENV-004-01-access-with-an-invalid-id.png)
+
+![Vínculo salvo com aviso de falha na atualização dos envolvidos](./evidences/people/ENV-004-02-error-to-get-involvements.png)
+
+![Consulta de envolvidos restabelecida, com resposta HTTP 200 e tabela atualizada](./evidences/people/ENV-004-03-error-to-get-involvements.png)
 
 ## Funcionalidades complementares
 
-Validação pendente. Registrar os cenários das melhorias efetivamente entregues com identificadores a partir de `COMP-001`.
+Validação pendente.
 
 ## Testes de regressão
 
-Validação pendente. Registrar cenários com identificadores a partir de `REG-001`. Repetir os cenários BASE-001 a BASE-003 após a implementação e comparar os resultados, referenciando os procedimentos da linha de base.
+Validação pendente. A cobertura prevista inclui a repetição dos cenários BASE-001 a BASE-003 e a comparação com os resultados da linha de base.
 
 ## Verificações finais de qualidade
 
-Validação pendente. Registrar os resultados finais de tipos, lint, testes automatizados, build e integração com a API com identificadores a partir de `QUAL-001`. Manter as verificações automatizadas em tabela.
+Validação integrada pendente. A cobertura prevista inclui tipos, lint, testes automatizados, build e integração com a API.

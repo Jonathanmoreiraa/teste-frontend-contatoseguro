@@ -52,7 +52,7 @@ Empresas e Relatos separam páginas, componentes de formulário, tipos e serviç
 
 **Pessoas** entra no menu principal. A tela lista pessoas, permite consultar os dados de contato e abre o formulário de cadastro. A busca local por nome ou CPF ajuda a localizar cadastros.
 
-**Relatos** mantém a listagem e oferece a ação de abrir o caso. O detalhe em `/records/:id` pode ser acessado diretamente e oferece retorno à lista. O cabeçalho apresenta o contexto do relato e o selo **Anônimo** ou **Identificado**. A seção **Envolvidos** apresenta a lista com nome e papel e o formulário com **Pessoa**, **Tipo de envolvimento** e **Vincular pessoa**.
+**Relatos** mantém a listagem e oferece a ação de abrir o caso. O detalhe em `/records/:id` pode ser acessado diretamente e oferece retorno à lista. O cabeçalho apresenta o contexto do relato e o selo **Anônimo** ou **Identificado**. A seção **Envolvidos** apresenta a lista com nome e papel. Logo abaixo, a seção **Vincular pessoa** apresenta os campos **Pessoa** e **Tipo de envolvimento** e a ação de confirmação.
 
 ### 6.2. Cadastro pelo relato
 
@@ -91,7 +91,7 @@ Se um vínculo existente vier sem os dados da pessoa, manter o papel visível e 
 
 ### 6.6. Usabilidade, acessibilidade e responsividade
 
-Usar rótulos visíveis, mensagens associadas aos campos e selo com texto. Manter navegação por teclado e restaurar o foco a um controle do formulário ao fechar o modal. Em telas estreitas, empilhar os campos e preservar o acesso às ações e aos dados essenciais.
+Usar rótulos visíveis, mensagens associadas aos campos e selo com texto. Manter navegação por teclado e restaurar o foco a um controle do formulário ao fechar o modal. Em telas estreitas, empilhar os campos e preservar o acesso às ações e aos dados essenciais. O menu compartilhado recolhe automaticamente abaixo de 768 px e pode ser expandido ou recolhido por um botão operável por teclado. As tabelas de Relatos e Empresas usam rolagem horizontal interna para preservar o acesso às colunas e ações quando o espaço é reduzido.
 
 ### 6.7. Privacidade e exposição de dados pessoais
 
