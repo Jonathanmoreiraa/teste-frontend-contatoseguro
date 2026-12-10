@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import { Alert, App, DatePicker, Form, Input, Modal } from 'antd';
 
@@ -6,7 +6,6 @@ import { hasServiceError } from '@domain/@shared/service.helper';
 import type { Dayjs } from 'dayjs';
 
 import { createPerson } from '../api/create-person.service';
-import { listPeople } from '../api/list-people.service';
 import { formatCpfInput, normalizeCpf } from '../cpf';
 import type { Person } from '../person.type';
 
@@ -20,122 +19,85 @@ type Props = {
 export function CreatePersonModal({ onClose, onCreated }: Props) {
     const [form] = Form.useForm<Values>();
     const { message } = App.useApp();
-    const [isBusy, setIsBusy] = useState(false);
-    const [uncertainSubmission, setUncertainSubmission] = useState<Person.CreateInput | null>(null);
-    const [blockedCpf, setBlockedCpf] = useState<string | null>(null);
-    const [feedback, setFeedback] = useState<{ type: 'warning' | 'error' | 'info'; text: string } | null>(null);
-    const busy = useRef(false);
+    const [isSending, setIsSending] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const sending = useRef(false);
+    const mounted = useRef(false);
+
+    useLayoutEffect(() => {
+        mounted.current = true;
+        return () => { mounted.current = false; };
+    }, []);
 
     const close = () => {
-        if (!busy.current)
+        if (!sending.current)
             onClose();
     };
 
-    const complete = (person: Person.Model, text: string) => {
-        onCreated(person);
-        message.success(text);
-        onClose();
-    };
-
-    const reconcile = async (input: Person.CreateInput) => {
-        const response = await listPeople();
-
-        if (!response || typeof response !== 'object' || hasServiceError(response) || !Array.isArray(response.data?.people)) {
-            setFeedback({ type: 'warning', text: 'Não foi possível confirmar o cadastro. Consulte novamente antes de tentar cadastrar.' });
-            return;
-        }
-
-        const existing = response.data.people.find(person => person.cpf === input.cpf);
-        setUncertainSubmission(null);
-
-        if (!existing) {
-            setFeedback({ type: 'info', text: 'O CPF não foi encontrado na consulta. Confira os dados antes de tentar cadastrar novamente.' });
-            return;
-        }
-
-        if (existing.name === input.name && existing.email === input.email && existing.birth_date === input.birth_date) {
-            complete(existing, 'Cadastro localizado.');
-            return;
-        }
-
-        setBlockedCpf(input.cpf);
-        form.setFields([{ name: 'cpf', errors: ['Este CPF já está cadastrado com dados diferentes.'] }]);
-        setFeedback({ type: 'warning', text: 'Os dados do cadastro existente diferem dos dados enviados. Confira as informações na listagem de Pessoas.' });
-    };
-
-    const run = async (operation: () => Promise<void>) => {
-        if (busy.current)
+    const submit = async (values: Values) => {
+        const cpf = normalizeCpf(values.cpf);
+        if (!cpf || sending.current)
             return;
 
-        busy.current = true;
-        setIsBusy(true);
-        setFeedback(null);
+        sending.current = true;
+        setIsSending(true);
+        setError(null);
 
         try {
-            await operation();
-        } finally {
-            busy.current = false;
-            setIsBusy(false);
-        }
-    };
+            const response = await createPerson({
+                name: values.name.trim(),
+                cpf,
+                email: values.email.trim(),
+                birth_date: values.birth_date.format('YYYY-MM-DD'),
+            });
 
-    const submit = (values: Values) => {
-        const cpf = normalizeCpf(values.cpf);
-        if (!cpf || uncertainSubmission)
-            return;
+            if (!mounted.current)
+                return;
 
-        if (cpf === blockedCpf) {
-            form.setFields([{ name: 'cpf', errors: ['Este CPF já está cadastrado.'] }]);
-            return;
-        }
-
-        const input = {
-            name: values.name.trim(),
-            cpf,
-            email: values.email.trim(),
-            birth_date: values.birth_date.format('YYYY-MM-DD'),
-        };
-
-        return run(async () => {
-            const response = await createPerson(input);
-            const hasEnvelope = response && typeof response === 'object';
-
-            if (hasEnvelope && hasServiceError(response) && !(response instanceof Error) && response.statusCode >= 400 && response.statusCode < 500) {
-                if (response.statusCode === 409) {
-                    setBlockedCpf(cpf);
-                    form.setFields([{ name: 'cpf', errors: ['Este CPF já está cadastrado.'] }]);
+            if (response && typeof response === 'object') {
+                if (hasServiceError(response)) {
+                    if (!(response instanceof Error) && response.statusCode === 409) {
+                        form.setFields([{ name: 'cpf', errors: ['Este CPF já está cadastrado.'] }]);
+                        return;
+                    }
                 } else {
-                    setFeedback({ type: 'error', text: 'O cadastro não foi aceito. Confira os dados e tente novamente.' });
+                    const person = response.data?.person;
+                    if (response.statusCode === 201 && person?.cpf === cpf
+                        && Number.isSafeInteger(person.id)
+                        && typeof person.name === 'string' && typeof person.email === 'string'
+                        && typeof person.birth_date === 'string') {
+                        onCreated(person);
+                        message.success('Pessoa cadastrada com sucesso.');
+                        onClose();
+                        return;
+                    }
                 }
-                return;
             }
 
-            if (hasEnvelope && !hasServiceError(response) && response.data?.person) {
-                complete(response.data.person, 'Pessoa cadastrada com sucesso.');
-                return;
-            }
-
-            setUncertainSubmission(input);
-            await reconcile(input);
-        });
+            setError('Não foi possível confirmar o cadastro. Confira os dados e tente novamente.');
+        } finally {
+            sending.current = false;
+            if (mounted.current)
+                setIsSending(false);
+        }
     };
 
     return (
         <Modal
             open
             title="Cadastrar pessoa"
-            onOk={() => uncertainSubmission ? void run(() => reconcile(uncertainSubmission)) : form.submit()}
-            okText={uncertainSubmission ? 'Consultar novamente' : 'Cadastrar'}
-            confirmLoading={isBusy}
+            onOk={form.submit}
+            okText="Cadastrar"
+            confirmLoading={isSending}
             onCancel={close}
             cancelText="Cancelar"
-            cancelButtonProps={{ disabled: isBusy }}
-            closable={!isBusy}
-            keyboard={!isBusy}
+            cancelButtonProps={{ disabled: isSending }}
+            closable={!isSending}
+            keyboard={!isSending}
             maskClosable={false}
         >
-            {feedback && <Alert message={feedback.text} type={feedback.type} showIcon />}
-            <Form form={form} layout="vertical" onFinish={submit} autoComplete="off" disabled={isBusy || Boolean(uncertainSubmission)}>
+            {error && <Alert message={error} type="error" showIcon />}
+            <Form form={form} layout="vertical" onFinish={submit} autoComplete="off" disabled={isSending}>
                 <Form.Item name="name" label="Nome completo" rules={[{ required: true, whitespace: true, message: 'Informe o nome completo.' }]}>
                     <Input />
                 </Form.Item>

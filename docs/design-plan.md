@@ -81,9 +81,11 @@ O controlador de `GET /people` não lê filtros nem parâmetros de paginação e
 
 Validar preenchimento, formato de CPF e e-mail, data válida, seleção de pessoa e papel permitido. A API é a autoridade para unicidade. Tratar separadamente o `409` de CPF e de vínculo duplicado. Para `404` de relato, informar que o caso não está disponível e oferecer retorno. Se a pessoa selecionada deixou de existir, informar a falha e permitir atualizar as opções. Erros de validação ou de rede preservam o formulário.
 
-No cadastro e na edição, se incluída, aceitar CPF com 11 dígitos ou na máscara usual `000.000.000-00`. Remover espaços das extremidades e a pontuação da máscara válida, preservando zeros à esquerda. Enviar o CPF como string de 11 dígitos. Usar a mesma normalização para a busca por CPF completo. Entradas com letras ou pontuação fora da máscara são inválidas no formulário. A validação existente verifica formato e unicidade, sem exigir dígitos verificadores.
+No cadastro, o campo de CPF descarta caracteres não numéricos na digitação ou colagem, aplica a máscara `000.000.000-00` e limita a entrada a 11 dígitos. O envio exige 11 dígitos e preserva zeros à esquerda. A normalização usada no envio e prevista para a busca por CPF completo aceita 11 dígitos ou a máscara usual após remover espaços das extremidades. A API verifica formato e unicidade, sem exigir dígitos verificadores.
 
 Exibir carregamento e impedir envios repetidos enquanto cada operação estiver pendente. Distinguir lista vazia, busca sem resultados e erro de consulta. Sem uma resposta de envolvidos, a classificação fica indisponível. Se o vínculo for salvo mas a atualização falhar, informar o sucesso do vínculo e oferecer nova consulta, evitando repetir o cadastro.
+
+No cadastro de Pessoas, preservar os campos em falhas de validação ou de requisição enquanto o modal estiver aberto e permitir nova tentativa manual. Ao cancelar, fechar ou concluir o cadastro com sucesso, descartar os campos. Uma nova abertura inicia um formulário vazio.
 
 Se um vínculo existente vier sem os dados da pessoa, manter o papel visível e exibir **Pessoa indisponível**. O selo continua seguindo `is_anonymous` da API.
 

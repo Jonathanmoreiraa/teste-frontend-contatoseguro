@@ -36,7 +36,8 @@ export function People() {
             if (!active)
                 return;
 
-            if (!response || typeof response !== 'object' || hasServiceError(response) || !Array.isArray(response.data?.people)) {
+            if (!response || typeof response !== 'object' || hasServiceError(response)
+                || response.statusCode !== 200 || !Array.isArray(response.data?.people)) {
                 setListState('error');
                 return;
             }

@@ -3,6 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { formatCpfInput, normalizeCpf } from './cpf';
 
 describe('formatCpfInput', () => {
+    it.each([
+        ['012', '012'],
+        ['0123', '012.3'],
+        ['0123456', '012.345.6'],
+        ['0123456789', '012.345.678-9'],
+        ['01234567890', '012.345.678-90'],
+    ])('formats %j as %j', (value, expected) => {
+        expect(formatCpfInput(value)).toBe(expected);
+    });
+
     it('removes letters and formats the remaining digits', () => {
         expect(formatCpfInput('01a2b34567890')).toBe('012.345.678-90');
     });

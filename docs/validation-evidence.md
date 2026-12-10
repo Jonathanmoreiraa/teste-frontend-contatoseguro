@@ -78,18 +78,20 @@ O Vite emitiu um aviso de tamanho para chunks acima de 500 kB após minificaçã
 
 ## Épico 1 — Pessoa
 
-A validação funcional está pendente. Os cenários abaixo abrangem cadastro, consulta, unicidade do CPF, campos obrigatórios e normalização do CPF.
+Os cenários abaixo registram a validação de cadastro, consulta, unicidade do CPF, campos obrigatórios e normalização do CPF.
 
 ### Verificações automatizadas da Fase 1
+
+Verificações da versão revisada executadas no serviço `frontend` do ambiente Docker local.
 
 | Verificação | Resultado esperado | Resultado obtido | Status |
 | --- | --- | --- | --- |
 | Tipos · `pnpm exec tsc --noEmit -p tsconfig.app.json` | Sem erros de tipos. | Nenhum diagnóstico reportado. | Aprovado |
-| Lint · `pnpm run lint` | Sem erros de lint. | Nenhum diagnóstico após a correção da ordenação dos imports. | Aprovado |
-| Vitest · `pnpm test` | Suíte existente e novos testes aprovados. | 2 arquivos e 16 testes aprovados, sendo 9 de CPF e 7 da suíte existente. | Aprovado |
-| Build · `pnpm run build` | Compilação e geração do bundle concluídas. | Build concluído. Bundle principal de 1.228,41 kB minificado e 389,58 kB com gzip. | Aprovado com aviso |
+| Lint · `pnpm run lint --fix` | Sem erros de lint. | Execução concluída sem diagnósticos reportados. | Aprovado |
+| Vitest · `pnpm test` | Suíte existente e novos testes aprovados. | 26 testes aprovados em 4 arquivos: 17 de CPF, 2 dos serviços de Pessoas e 7 do helper compartilhado. | Aprovado |
+| Build · `pnpm run build` | Compilação e geração do bundle concluídas. | Compilação concluída com sucesso, conforme validação no ambiente local. | Aprovado |
 
-O aviso de tamanho dos chunks do Vite, identificado na linha de base, permanece presente e não impede a conclusão do build.
+Na execução anterior da Fase 1, o Vite concluiu o build com aviso de tamanho de chunk. O bundle principal tinha 1.228,41 kB minificado e 389,58 kB com gzip. Não há registro das métricas ou dos avisos da execução mais recente.
 
 ### PES-001 — Cadastro e consulta de pessoa
 
@@ -105,6 +107,16 @@ O aviso de tamanho dos chunks do Vite, identificado na linha de base, permanece 
 
 ![Formulário de cadastro de pessoa preenchido](./evidences/people/PES-001-02-add-people.png)
 
+#### Revalidação do modal de cadastro
+
+- **Passos executados:** cancelar ou fechar o modal preenchido e abri-lo novamente. Verificar a preservação dos campos após falha com o modal aberto, a nova tentativa manual e o fechamento após cadastro válido.
+- **Resultado esperado:** ao reabrir após fechar, cancelar ou concluir o cadastro, o formulário está vazio. Em caso de falha, os dados permanecem disponíveis enquanto o modal estiver aberto, sem reenvio automático. Após sucesso, a pessoa aparece na listagem.
+- **Resultado obtido:** após cancelar ou fechar o modal preenchido, a reabertura apresentou os campos vazios. Na falha de requisição, o modal permaneceu aberto, os valores foram preservados e a ação **Cadastrar** ficou disponível para nova tentativa manual. Nenhuma gravação foi repetida automaticamente. Após um cadastro válido, o modal fechou, a pessoa apareceu na listagem e o formulário foi exibido vazio na abertura seguinte.
+- **Status:** Aprovado.
+- **Evidências:** captura do modal após falha de requisição simulada no modo **Offline**.
+
+![Aviso de falha no cadastro de pessoa, com os campos preservados e o botão Cadastrar disponível](./evidences/people/PES-001-03-error-adding-person.png)
+
 ### PES-002 — Rejeição de CPF duplicado
 
 - **Objetivo:** validar a unicidade do CPF no cadastro global.
@@ -115,7 +127,7 @@ O aviso de tamanho dos chunks do Vite, identificado na linha de base, permanece 
 - **Status:** Aprovado.
 - **Evidências:**
 
-![Validação de CPF duplicado no formulário](./evidences/people/PES-002-duplicate-cpf-error-.png)
+![Validação de CPF duplicado no formulário](./evidences/people/PES-002-duplicate-cpf-error.png)
 
 ### PES-003 — Validação de campos obrigatórios
 
@@ -139,9 +151,9 @@ O aviso de tamanho dos chunks do Vite, identificado na linha de base, permanece 
 - **Objetivo:** verificar a máscara automática do campo de CPF, o limite de 11 dígitos e a normalização exigida pelo contrato da API, preservando zeros à esquerda.
 - **Procedimento previsto:** digitar um CPF fictício começando por zero e observar a aplicação progressiva de pontos e hífen. Verificar que o 12º dígito não é aceito. Colar o CPF sem máscara e confirmar a formatação automática. Inserir letras e outros caracteres não numéricos e verificar que são descartados. Consultar o payload do POST e verificar que contém uma string com 11 dígitos.
 - **Resultado esperado:** a máscara é aplicada durante a digitação e ao colar o CPF sem pontuação. O campo aceita somente dígitos, descarta caracteres não numéricos e limita a entrada a 11 dígitos. O POST envia apenas os 11 dígitos, preservando zeros à esquerda.
-- **Resultado obtido:** o payload capturado do POST contém CPF como string `"00011001100"`, com 11 dígitos e zeros à esquerda preservados.
+- **Resultado obtido:** na validação funcional, a colagem do CPF com letras descartou as letras e formatou os dígitos. O payload capturado do POST contém CPF como string `"00011001100"`, com 11 dígitos e zeros à esquerda preservados. Os testes unitários verificam a máscara para entradas parciais, a formatação de uma sequência de 11 dígitos sem pontuação e a manutenção do valor anterior quando a entrada excede o limite.
 - **Status:** Aprovado.
-- **Evidências:**
+- **Evidências:** captura do payload do POST.
 
 ![Payload do cadastro com CPF numérico de 11 dígitos e zeros à esquerda](./evidences/people/PES-004-01-add-people-payload.png)
 

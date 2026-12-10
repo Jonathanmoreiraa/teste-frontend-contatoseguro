@@ -52,10 +52,10 @@ Os caminhos de código são relativos à raiz do repositório. **Criar** indica 
 
 **Criar:** `client/src/pages/People.page.tsx` e `client/src/domain/person/components/CreatePersonModal.tsx`. **Alterar:** `client/src/router.tsx` e `client/src/MainLayout.tsx`.
 
-- [ ] Expor `/people` no menu e apresentar os quatro campos em lista ou consulta a partir dela. Distinguir consulta em andamento, lista vazia e falha com nova tentativa.
-- [ ] Criar modal reutilizável com interface de abertura, fechamento e retorno da pessoa criada por `onCreated(person)`. Validar os quatro campos, usar CPF normalizado e formatar a data válida com Dayjs em `YYYY-MM-DD`. Bloquear envios simultâneos, tratar `409` no campo CPF, preservar valores nas falhas e fechar com feedback após sucesso.
-- [ ] Na tela Pessoas, incorporar a pessoa retornada à coleção por ID, sem depender de uma segunda consulta para torná-la visível. Manter rótulos e mensagens acessíveis.
-- [ ] Se o POST ficar sem resposta conclusiva, manter os campos e consultar `GET /people`. Localizar pelo CPF normalizado e comparar os campos enviados. Se corresponderem, usar a pessoa encontrada e informar que o cadastro foi localizado. Se houver divergência, apresentar o conflito sem sobrescrever ou selecionar automaticamente. Permitir novo envio explícito apenas se a consulta bem-sucedida não encontrar o CPF. Se a consulta falhar, oferecer apenas nova consulta enquanto o resultado estiver em aberto.
+- [x] Expor `/people` no menu e apresentar os quatro campos em lista ou consulta a partir dela. Distinguir consulta em andamento, lista vazia e falha com nova tentativa.
+- [x] Criar modal reutilizável com interface de abertura, fechamento e retorno da pessoa criada por `onCreated(person)`. Validar os quatro campos, usar CPF normalizado e formatar a data válida com Dayjs em `YYYY-MM-DD`. Bloquear envios simultâneos, tratar `409` no campo CPF, preservar valores nas falhas e fechar com feedback após sucesso.
+- [x] Na tela Pessoas, incorporar a pessoa retornada à coleção por ID, sem depender de uma segunda consulta para torná-la visível. Manter rótulos e mensagens acessíveis.
+- [x] Se o POST falhar ou ficar sem resposta conclusiva, informar que o cadastro não pôde ser confirmado, manter os campos no modal e permitir nova tentativa manual. Descartar os campos ao cancelar, fechar ou concluir o cadastro. Ao reabrir, exibir um formulário vazio.
 
 **Aceitação e verificação:** no navegador, navegar até Pessoas, cadastrar um registro válido, confirmar sua presença e testar campo obrigatório ausente e CPF repetido com outra apresentação. O cadastro bem-sucedido aparece uma vez e a tentativa inválida mantém o formulário preenchido.
 
@@ -110,7 +110,7 @@ Os caminhos de código são relativos à raiz do repositório. **Criar** indica 
 
 - [ ] Oferecer **Cadastrar pessoa** junto ao seletor e abrir o modal mantendo o formulário de vínculo montado. Preservar seleção e papel ao cancelar. Dar feedback no modal e restaurar o foco a um controle do formulário ao fechá-lo.
 - [ ] Em sucesso, incorporar a pessoa criada às opções por ID, limpar eventual filtro que oculte a nova entrada e selecioná-la. Preservar o papel. Criar vínculo somente após ação explícita. Se esse POST falhar, manter a pessoa selecionada e o papel para recuperação.
-- [ ] Reutilizar a recuperação de cadastro de P2. Quando a consulta localizar a pessoa com os dados esperados, seguir o fluxo de seleção automática e manter a confirmação explícita do vínculo.
+- [ ] Reutilizar o tratamento de erros de cadastro de P2. Selecionar automaticamente a pessoa após confirmação do cadastro e manter a confirmação explícita do vínculo.
 
 **Aceitação e verificação:** simular busca sem resultado, cancelamento, cadastro válido e CPF duplicado. Confirmar que o cadastro gera apenas a requisição de Pessoa, e que o POST de vínculo ocorre apenas na confirmação.
 
@@ -173,7 +173,7 @@ Para reproduzir um conflito, carregar o detalhe em duas sessões, selecionar a m
 
 Em particular, validar navegação entre IDs com respostas fora de ordem, cadastro com CPF iniciado por zero, homônimos com sufixo igual, vínculo concorrente e falha de atualização depois de uma gravação confirmada. Esses casos tratam riscos específicos sem depender de uma nova infraestrutura de testes de interface.
 
-Para resultado desconhecido, validar separadamente a perda da resposta após uma gravação efetivada, a consulta que confirma ausência do cadastro ou vínculo, a divergência entre os dados enviados e encontrados e a falha da própria consulta. Confirmar que o formulário preserva os dados e que nenhuma recuperação dispara outra gravação automaticamente. Uma leitura que encontra o estado esperado confirma o estado atual, sem atribuir a gravação à requisição original. Uma leitura sem o registro também não garante que uma requisição ainda em processamento tenha terminado. O tratamento de conflitos continua necessário.
+No cadastro de Pessoas, simular uma falha de requisição e confirmar que os campos são preservados enquanto o modal estiver aberto, o reenvio exige ação explícita e a reabertura após fechar ou cancelar apresenta campos vazios. Nas operações com recuperação por consulta, validar a perda da resposta após gravação efetivada, a ausência do registro, a divergência de dados e a falha da consulta. Confirmar que a recuperação não dispara outra gravação automaticamente. Uma leitura confirma apenas o estado observado, e sua ausência não garante que uma requisição ainda em processamento tenha terminado. O tratamento de conflitos continua necessário.
 
 ## 6. Rastreabilidade
 
@@ -192,7 +192,7 @@ M1 e M2 cobrem as melhorias de busca, privacidade e cadastro no detalhe. C1 e C2
 | Marco | Avançar quando | Bloqueia avanço |
 | --- | --- | --- |
 | P0 | Estado inicial e verificações disponíveis registrados, com pendências explicitadas. | Falha ou limitação que impeça validar um requisito ou distinguir uma regressão. |
-| P1–P2 | Tipos e testes aplicáveis passam. Cadastro e consulta funcionam, incluindo conflito de CPF. | Payload incorreto, perda de zeros à esquerda ou fluxo sem recuperação. |
+| P1–P2 | Tipos e testes aplicáveis passam. Cadastro e consulta funcionam, incluindo conflito de CPF, nova tentativa manual após falha e limpeza do formulário ao fechar. | Payload incorreto, perda de zeros à esquerda, perda de campos durante uma falha com o modal aberto ou reaproveitamento indevido de campos ao reabrir. |
 | E1–E2 | Detalhe, papéis, vínculo, disponibilidade do formulário, recuperação por consulta e anonimato estão verificados. | Envio com dados indisponíveis, vínculo repetido pela interface, selo inferido, resposta de outro relato ou reenvio sem conferir o resultado anterior. |
 | M1–M2 | Busca e modal funcionam com os estados do vínculo preservados. | Exposição de CPF completo no resultado, perda de estado ou vínculo criado sem confirmação. |
 | Q1–Q2 | Qualidade, integração, regressões, cenários manuais e evidências concluídos. | Falha nos requisitos obrigatórios, regressão identificada ou falta de evidência. |
