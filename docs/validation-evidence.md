@@ -1,0 +1,147 @@
+# Evidências de Validação
+
+Este documento reúne as verificações da linha de base e as evidências de validação dos requisitos do [Mini PRD](../MINI_PRD.md), conforme as orientações do [README](../README.md). Para cada teste funcional, o registro inclui cenário, passos executados, resultado esperado, resultado obtido, status e evidências disponíveis. Os testes manuais utilizam dados fictícios.
+
+As evidências visuais são armazenadas em `docs/evidences/`, organizadas por categoria de validação. Os arquivos seguem o padrão de nomenclatura `IDENTIFICADOR-SEQUÊNCIA-DESCRIÇÃO.png`, como `PES-001-02-success.png`.
+
+As capturas disponíveis são referenciadas no respectivo cenário por meio de caminhos relativos, acompanhadas de texto alternativo descritivo e legendas, quando pertinentes.
+
+## Fase 0 — Linha de base (P0)
+
+As verificações abaixo foram executadas antes da implementação dos épicos. Os comandos Docker foram executados na raiz do repositório.
+
+| Verificação | Execução | Resultado esperado | Resultado obtido |
+| --- | --- | --- | --- |
+| Ambiente · `docker compose up -d` | Executada | Quatro serviços iniciados | Aprovada. Database, API, frontend e Nginx iniciaram. |
+| Tipos · `docker compose exec frontend pnpm exec tsc --noEmit -p tsconfig.app.json` | Executada | Sem erros de tipos | Reprovada. Quatro erros preexistentes `TS2345` em `client/src/domain/@shared/service.helper.test.ts`, nas linhas 43, 58, 74 e 91. O mock não satisfaz `useAppProps`. |
+| Lint · `docker compose exec frontend pnpm run lint` | Executada | Sem erros de lint | Aprovada. Nenhum erro reportado. |
+| Vitest · `docker compose exec frontend pnpm test` | Executada | Suíte existente aprovada | Aprovada. 1 arquivo e 7 de 7 testes passaram. |
+| Build · `docker compose exec frontend pnpm run build` | Executada | Compilação TypeScript e bundle Vite concluídos | Reprovada. Código de saída 2, com os mesmos quatro erros. O processo parou no `tsc -b`, antes do Vite. |
+
+### Inconsistência identificada e correção realizada
+
+O helper `handleServiceError` exigia o tipo completo `useAppProps`, embora utilizasse apenas `notification.error`. O objeto simulado no teste não implementava todos os membros exigidos. A assinatura do helper foi restringida ao método utilizado, preservando sua tipagem do Ant Design. O mock foi ajustado ao contrato e as asserções foram mantidas.
+
+### Verificação após a correção
+
+Os comandos abaixo foram executados na raiz do repositório, com o serviço `frontend` ativo.
+
+| Verificação e procedimento | Resultado esperado | Resultado obtido | Status |
+| --- | --- | --- | --- |
+| Tipos · `docker compose exec frontend pnpm exec tsc --noEmit -p tsconfig.app.json` | Verificação concluída sem erros de tipos | Comando concluído sem diagnósticos do TypeScript. | Aprovada |
+| Lint · `docker compose exec frontend pnpm run lint` | Verificação concluída sem erros de lint | Nenhum erro reportado. | Aprovada |
+| Vitest · `docker compose exec frontend pnpm test` | Sete testes existentes aprovados | 1 arquivo e 7 de 7 testes aprovados. | Aprovada |
+| Build · `docker compose exec frontend pnpm run build` | Compilação TypeScript e bundle Vite concluídos | `tsc -b` concluiu sem os erros anteriores. Vite gerou os artefatos em 5 min 25 s. O bundle JavaScript principal tinha 1.114,04 kB minificado e 353,37 kB com gzip. | Aprovada com aviso |
+
+O Vite emitiu um aviso de tamanho para chunks acima de 500 kB após minificação. O aviso não interrompeu o build.
+
+### Validação funcional da linha de base
+
+#### BASE-001 — Abertura do Dashboard
+
+- **Objetivo:** verificar a abertura da tela inicial.
+- **Pré-condições:** front-end local disponível.
+- **Procedimento previsto:** acessar `https://localhost:5100`.
+- **Passos executados:** acesso a `https://localhost:5100`.
+- **Resultado esperado:** Dashboard exibido.
+- **Resultado obtido:** Dashboard exibido com a mensagem de boas-vindas e o aviso sobre dados de exemplo.
+- **Status:** Aprovado.
+- **Evidências:**
+
+![Dashboard carregado no ambiente local](./evidences/base/BASE-001-dashboard.png)
+
+#### BASE-002 — Gerenciamento de Empresas
+
+- **Objetivo:** verificar as operações existentes de Empresas.
+- **Pré-condições:** ambiente local disponível e dados fictícios para o cadastro.
+- **Procedimento previsto:** abrir Empresas, consultar a listagem, cadastrar e editar uma empresa fictícia e verificar a exclusão. Se a empresa for usada no cenário BASE-003, excluir primeiro o relato associado.
+- **Passos executados:** consulta à listagem, cadastro, edição e exclusão de uma empresa fictícia.
+- **Resultado esperado:** a consulta, o cadastro, a edição e a exclusão são refletidos na listagem de Empresas.
+- **Resultado obtido:** a listagem exibiu os registros existentes. O cadastro, a edição e a exclusão da empresa fictícia foram concluídos com sucesso, com as respectivas alterações refletidas na listagem.
+- **Status:** Aprovado.
+- **Evidências:**
+
+![Listagem de empresas com registros de exemplo](./evidences/base/BASE-002-companies.png)
+
+#### BASE-003 — Gerenciamento de Relatos
+
+- **Objetivo:** verificar as operações existentes de Relatos.
+- **Pré-condições:** ambiente local disponível e empresa fictícia cadastrada.
+- **Procedimento previsto:** abrir Relatos, consultar a listagem, cadastrar um relato associado à empresa fictícia, editar o relato e excluí-lo antes da exclusão da empresa.
+- **Passos executados:** consulta à listagem, cadastro, edição e exclusão de um relato fictício.
+- **Resultado esperado:** a consulta, o cadastro, a edição e a exclusão são refletidos na listagem de Relatos.
+- **Resultado obtido:** a listagem exibiu os relatos existentes. O cadastro, a edição e a exclusão do relato fictício foram concluídos com sucesso, com as respectivas alterações refletidas na listagem.
+- **Status:** Aprovado.
+- **Evidências:**
+
+![Listagem de relatos com títulos e status](./evidences/base/BASE-003-records.png)
+
+## Épico 1 — Pessoa
+
+Validação pendente. A cobertura prevista inclui cadastro e consulta de pessoas e rejeição de CPF duplicado.
+
+### PES-001 — Cadastro e consulta de pessoa
+
+- **Objetivo:** validar cadastro e consulta, conforme o Épico Pessoa.
+- **Pré-condições:** ambiente local disponível e CPF fictício ainda não cadastrado.
+- **Procedimento previsto:** abrir Pessoas, cadastrar nome completo, CPF, e-mail e data de nascimento e consultar o registro na listagem.
+- **Resultado esperado:** a pessoa é cadastrada e seus dados podem ser consultados.
+- **Resultado obtido:** —
+- **Status:** Pendente.
+- **Evidências:** Pendente.
+
+### PES-002 — Rejeição de CPF duplicado
+
+- **Objetivo:** validar a unicidade do CPF no cadastro global.
+- **Pré-condições:** pessoa fictícia já cadastrada.
+- **Procedimento previsto:** tentar cadastrar outra pessoa com o mesmo CPF.
+- **Resultado esperado:** o cadastro duplicado é rejeitado e a interface informa o conflito.
+- **Resultado obtido:** —
+- **Status:** Pendente.
+- **Evidências:** Pendente.
+
+## Épico 2 — Envolvimento
+
+Validação pendente. A cobertura prevista inclui criação e consulta de vínculos, rejeição de duplicatas no mesmo relato e indicação de anonimato com base na resposta da API.
+
+### ENV-001 — Criação e consulta de vínculo
+
+- **Objetivo:** validar o registro e a consulta do papel de uma pessoa no relato.
+- **Pré-condições:** relato fictício e pessoa cadastrada sem vínculo com esse relato.
+- **Procedimento previsto:** abrir o detalhe do relato, selecionar a pessoa e um papel, confirmar o vínculo e consultar a lista de envolvidos.
+- **Resultado esperado:** a pessoa e o papel selecionado são exibidos na lista.
+- **Resultado obtido:** —
+- **Status:** Pendente.
+- **Evidências:** Pendente.
+
+### ENV-002 — Prevenção de vínculo duplicado
+
+- **Objetivo:** validar a regra de um vínculo por pessoa no mesmo relato.
+- **Pré-condições:** pessoa já vinculada ao relato fictício.
+- **Procedimento previsto:** verificar a opção desabilitada e seu papel atual. Para verificar o conflito da API, abrir o detalhe em duas sessões antes de vincular outra pessoa fictícia. Confirmar o vínculo na primeira sessão e tentar confirmá-lo na segunda, com a lista desatualizada.
+- **Resultado esperado:** a interface impede a seleção quando o vínculo já é conhecido. A API rejeita a duplicata na sessão desatualizada e a interface informa o conflito.
+- **Resultado obtido:** —
+- **Status:** Pendente.
+- **Evidências:** Pendente.
+
+### ENV-003 — Indicação de anonimato
+
+- **Objetivo:** validar a classificação de anonimato conforme a resposta da API.
+- **Pré-condições:** relato fictício sem envolvidos e pessoas disponíveis para vinculação.
+- **Procedimento previsto:** consultar o selo com a lista vazia, repetir a consulta após incluir uma pessoa com papel diferente de Relatante e verificar o selo após incluir o primeiro Relatante.
+- **Resultado esperado:** o selo exibe **Anônimo** nos dois primeiros estados e **Identificado** após a inclusão do Relatante.
+- **Resultado obtido:** —
+- **Status:** Pendente.
+- **Evidências:** Pendente.
+
+## Funcionalidades complementares
+
+Validação pendente. Registrar os cenários das melhorias efetivamente entregues com identificadores a partir de `COMP-001`.
+
+## Testes de regressão
+
+Validação pendente. Registrar cenários com identificadores a partir de `REG-001`. Repetir os cenários BASE-001 a BASE-003 após a implementação e comparar os resultados, referenciando os procedimentos da linha de base.
+
+## Verificações finais de qualidade
+
+Validação pendente. Registrar os resultados finais de tipos, lint, testes automatizados, build e integração com a API com identificadores a partir de `QUAL-001`. Manter as verificações automatizadas em tabela.

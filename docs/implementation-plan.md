@@ -26,8 +26,8 @@ Os caminhos de código são relativos à raiz do repositório. **Criar** indica 
 
 **Objetivo e cobertura:** identificar falhas preexistentes e estabelecer a referência para verificar regressões. **Dependências:** nenhuma. **Arquivos:** nenhum a criar ou alterar.
 
-- [ ] Consultar `git status --short --branch` na raiz e registrar alterações locais relevantes, preservando o trabalho existente.
-- [ ] Executar tipos, lint, testes e build conforme a seção 5. Registrar o resultado de cada comando e distinguir falhas observadas de verificações indisponíveis.
+- [x] Consultar `git status --short --branch` na raiz e registrar alterações locais relevantes, preservando o trabalho existente.
+- [x] Executar tipos, lint, testes e build conforme a seção 5. Registrar o resultado de cada comando e distinguir falhas observadas de verificações indisponíveis.
 - [ ] Verificar a abertura do Dashboard e os fluxos existentes de consulta, cadastro, edição e exclusão de Empresas e Relatos com dados fictícios. Se o ambiente de validação estiver indisponível, registrar a pendência até que os resultados da execução manual estejam disponíveis.
 
 **Aceitação e verificação:** linha de base registrada com resultados e limitações. Problemas preexistentes fora do escopo não recebem correção automática. Impedimentos que inviabilizem a validação de um requisito ou a distinção de uma regressão bloqueiam o avanço até serem resolvidos.
