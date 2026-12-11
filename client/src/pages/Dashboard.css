@@ -1,0 +1,133 @@
+.dashboard {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.dashboard .dashboard-title {
+    margin-block: 0;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-totals,
+.dashboard-charts {
+    display: grid;
+    gap: 16px;
+}
+
+.dashboard-totals {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+}
+
+.dashboard-charts {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+.dashboard-totals > div,
+.dashboard-charts > section,
+.dashboard-status-chart > *,
+.dashboard-chart-label > * {
+    min-width: 0;
+}
+
+.dashboard-totals .ant-card,
+.dashboard-charts .ant-card {
+    height: 100%;
+}
+
+.dashboard .ant-card-head-title {
+    white-space: normal;
+}
+
+.dashboard-chart-title {
+    margin: 0;
+    font: inherit;
+}
+
+.dashboard .ant-statistic-content,
+.dashboard-chart-name {
+    overflow-wrap: anywhere;
+}
+
+.dashboard .ant-skeleton-input {
+    width: min(100%, 72px);
+    min-width: 0;
+}
+
+.dashboard-retry {
+    margin-top: 8px;
+    height: auto;
+    max-width: 100%;
+    white-space: normal;
+}
+
+.dashboard-status-chart {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    gap: 16px;
+    align-items: center;
+}
+
+.dashboard-donut {
+    display: block;
+    width: min(100%, 156px);
+    justify-self: center;
+}
+
+.dashboard-chart-list {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.dashboard-chart-label {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+}
+
+.dashboard-chart-label strong {
+    margin-inline-start: auto;
+}
+
+.dashboard-legend-swatch {
+    flex: 0 0 10px;
+    height: 10px;
+    border-radius: 2px;
+}
+
+.dashboard-company-list {
+    gap: 12px;
+}
+
+.dashboard-bar-track,
+.dashboard-bar {
+    height: 8px;
+    border-radius: 4px;
+}
+
+.dashboard-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.dashboard-pagination .ant-btn[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.dashboard-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
