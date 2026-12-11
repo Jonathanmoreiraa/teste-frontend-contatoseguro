@@ -373,6 +373,8 @@ A C1 substitui a proposta de indicadores por papel no detalhe do relato e preced
 
 ![Falha parcial no carregamento dos relatos](./evidences/dashboard/DASH-003-01-dashboard-load-error.png)
 
+A captura documenta o estado da interface. O histórico de rede visível não isola o GET de relatos nem sua repetição. REG-001 registra a conferência isolada.
+
 ### DASH-004 — Responsividade e legibilidade
 
 - **Passos executados:** usar os cadastros fictícios disponíveis, incluindo nomes longos ou homônimos quando presentes. Validar a paginação se os cadastros excederem a capacidade de uma página. Conferir o Dashboard em janela larga e estreita, inclusive com o menu recolhido. Percorrer os controles por teclado, abrir outra página de barras, se disponível, e verificar os nomes, as quantidades e a ordem de leitura dos rótulos e listas na árvore de acessibilidade do navegador.
@@ -403,8 +405,76 @@ A C1 substitui a proposta de indicadores por papel no detalhe do relato e preced
 
 ## Testes de regressão
 
-Validação pendente. A cobertura prevista em Q1 inclui a repetição dos cenários BASE-001 a BASE-003 e a comparação com a linha de base. A regressão do Dashboard compreende a abertura com a mensagem de boas-vindas e o aviso de exemplo, além da repetição de DASH-001 a DASH-006.
+A regressão integrada foi executada no ambiente local com dados fictícios. Os quatro cenários foram aprovados.
+
+### REG-001 — Dashboard
+
+- **Objetivo:** verificar a linha de base e a integração da visão gerencial com os demais fluxos, com base em BASE-001 e DASH-001 a DASH-006.
+- **Pré-condições:** ambiente local ativo. Para paginação, utilizar mais de oito empresas e pelo menos um relato.
+- **Passos executados:** abrir o Dashboard pelo menu, registrar os totais das listagens no mesmo estado da base e comparar as distribuições por status e empresa, incluindo relatos arquivados. Conferir a abertura com rede lenta e sair enquanto as respostas estão pendentes. Voltar ao Dashboard e conferir as consultas da entrada atual. Isolar uma falha de GET de Relatos na aba Rede, retirar o bloqueio e acionar **Tentar novamente** por teclado. Em largura reduzida, verificar foco, texto dos gráficos, ausência de rolagem horizontal da página e paginação por teclado com escala constante. Conferir os totais e gráficos ao retornar após as operações de REG-002 a REG-004.
+- **Resultado esperado:** a mensagem de boas-vindas, o aviso e a navegação permanecem disponíveis. Os totais e gráficos correspondem às listagens. Cada entrada faz três GETs independentes, sem consultas de detalhe. Respostas da visita anterior não alteram a visita atual. A nova tentativa repete apenas o GET afetado. A paginação opera localmente, com rótulos e quantidades legíveis.
+- **Resultado obtido:** Os totais e os gráficos corresponderam às listagens e foram atualizados ao retornar ao Dashboard. A entrada realizou as três consultas de listagem. O bloqueio de `GET /records` afetou o cartão de Relatos e os dois gráficos. A nova tentativa repetiu apenas essa consulta, que retornou HTTP 200. A paginação exibiu a nona empresa na segunda página sem novas consultas. A navegação e a leitura dos gráficos permaneceram disponíveis em largura reduzida e por teclado.
+- **Status:** Aprovado.
+- **Evidências:**
+
+![Consulta de relatos bloqueada e demais indicadores disponíveis](./evidences/regression/REG-001-01-record-with-error-dashboard.png)
+
+![Consulta de relatos recuperada após nova tentativa](./evidences/regression/REG-001-02-record-without-error-dashboard.png)
+
+![Dashboard antes da edição, com nove empresas e o gráfico na segunda página](./evidences/regression/REG-001-03-dashboard-pagination.png)
+
+### REG-002 — Empresas
+
+- **Objetivo:** verificar o fluxo de BASE-002 e seu reflexo no Dashboard.
+- **Pré-condições:** CNPJ fictício disponível.
+- **Passos executados:** consultar Empresas, cadastrar e editar uma empresa fictícia. Conferir a listagem após cada operação e voltar ao Dashboard. Reutilizar a empresa em REG-003 e excluí-la ao término, após excluir os relatos associados. Conferir novamente a listagem e o Dashboard. Em largura reduzida, acessar as ações pela rolagem interna da tabela.
+- **Resultado esperado:** criação e exclusão variam o total de empresas em uma unidade. A edição mantém o total e atualiza o rótulo no gráfico quando houver relatos na base. As ações da tabela permanecem acessíveis.
+- **Resultado obtido:** A listagem refletiu cadastro, edição e exclusão. No recorte das capturas, o total de empresas passou de 9 para 8 após a exclusão, e as oito empresas restantes foram exibidas em uma página. As ações permaneceram acessíveis com a rolagem interna da tabela.
+- **Status:** Aprovado.
+- **Evidências:**
+
+A captura anterior é compartilhada com [REG-001](#reg-001--dashboard).
+
+![Dashboard após a exclusão de uma empresa e a edição do status de um relato](./evidences/regression/REG-002-003-dashboard-updated.png)
+
+### REG-003 — Relatos
+
+- **Objetivo:** verificar as operações de BASE-003, o acesso ao detalhe e o reflexo das gravações na C1.
+- **Pré-condições:** empresa de REG-002 e outra empresa disponível.
+- **Passos executados:** consultar Relatos e verificar na aba Rede que a listagem não carrega envolvidos por linha. Criar dois relatos fictícios, abrir o detalhe, voltar à listagem e alterar o status e a empresa de um deles. Conferir as mudanças no Dashboard e preservar os relatos para REG-004. Após REG-004, excluir ambos e conferir a listagem e o Dashboard. Verificar as ações de detalhe, edição e exclusão por teclado e com rolagem interna em largura reduzida.
+- **Resultado esperado:** listagens, total e distribuições acompanham as inclusões e exclusões. A edição altera as distribuições e mantém o total de relatos. Ações e navegação permanecem disponíveis.
+- **Resultado obtido:** A listagem, o cadastro, a edição, a exclusão, o acesso ao detalhe e o retorno funcionaram conforme esperado. A listagem não consultou envolvidos por linha. Nas capturas da comparação, o total permaneceu em 5 relatos após a edição de status. A contagem de **Aguardando investigação** passou de 1 para 0 e a de **Arquivado** passou de 1 para 2.
+- **Status:** Aprovado.
+- **Evidências:**
+
+A [comparação visual de REG-001 e REG-002](#reg-002--empresas) documenta a mudança de status e a preservação do total de relatos.
+
+### REG-004 — Pessoas e envolvimentos
+
+- **Objetivo:** verificar a integração das cinco histórias do PRD com M1, M2, M3 e o Dashboard.
+- **Pré-condições:** dois relatos fictícios, com pelo menos um sem Relatante. Dispor de cadastro fictício representativo para observar a busca local e registrar o tamanho da coleção.
+- **Passos executados:** cadastrar uma pessoa na página Pessoas com CPF iniciado por zero. Conferir os quatro campos obrigatórios e localizar o cadastro por nome e por CPF com e sem máscara. Verificar a rejeição do CPF duplicado e, se houver homônimos, a distinção por CPF no seletor. Vincular a pessoa como Testemunha em um relato e Relatante no outro. Conferir os quatro papéis, a opção já vinculada desabilitada e a classificação em ambos. Editar o nome em Pessoas, conferir foco ao fechar o modal e voltar aos dois relatos para confirmar a preservação dos papéis. Pelo relato sem Relatante, cadastrar outra pessoa com o papel Relatante selecionado. Conferir a lista e o selo antes e depois da confirmação explícita. Comparar totais do Dashboard após cada cadastro e após edição e vínculo. Observar a aba Rede e o console durante o fluxo, sem exportar payloads. Em uma sessão de teste, atrasar o GET de envolvidos do primeiro relato, trocar para o segundo pela navegação interna e liberar a resposta antiga somente após o segundo GET concluir. Conferir a ordem na aba Rede.
+- **Resultado esperado:** a busca responde localmente sem requisições por termo. O CPF mantém 11 dígitos e zeros à esquerda e aparece parcialmente mascarado no seletor. A mesma pessoa mantém o papel de cada relato após edição. O cadastro pelo relato produz apenas o POST de pessoa. O POST de vínculo exige confirmação e a consulta subsequente atualiza a lista e o selo. Envios repetidos durante a gravação geram uma única requisição por operação. Cada cadastro soma uma pessoa ao Dashboard. Edição e vínculo preservam os totais e os gráficos. A resposta antiga não altera a tela do segundo relato. O console não exibe dados pessoais nem payloads.
+- **Resultado obtido:** O cadastro preservou o zero inicial do CPF e rejeitou duplicatas. A busca por nome e CPF foi local. A mesma pessoa foi vinculada aos dois relatos com papéis distintos, o vínculo duplicado foi impedido e a edição preservou os vínculos. O cadastro pelo relato manteve o vínculo separado da criação da pessoa. Após a confirmação explícita, a lista foi atualizada e o selo passou de **Anônimo** para **Identificado**. Os cadastros aumentaram o total de pessoas. Edição e vínculo preservaram os totais. A resposta atrasada do primeiro relato não alterou o segundo. O console não exibiu dados pessoais ou payloads.
+- **Status:** Aprovado.
 
 ## Verificações finais de qualidade
 
-As verificações automatizadas e manuais da Fase 3 foram concluídas. A regressão ampla e a validação integrada final estão previstas em Q1–Q2 da Fase 4.
+### Inspeção do repositório
+
+- A comparação da árvore de trabalho com a base original `85afa50` não apresentou diferenças em `server/`, `client/package.json` ou `client/pnpm-lock.yaml`. O diff da C1 contém apenas a página, os estilos, as funções de agregação e seus testes no código do frontend.
+- A suíte passou de 55 testes em 8 arquivos na Fase 3 para 67 testes em 9 arquivos na execução final, incluindo 12 casos da C1.
+- O Dashboard usa três efeitos de consulta independentes e ignora resultados após a limpeza do efeito. O ponto de entrada atual monta a aplicação sem `StrictMode`. As coleções integrais são uma característica dos endpoints existentes. O indicador de Pessoas mantém apenas a contagem em estado. Os gráficos usam status, identificadores e nomes de empresas.
+- A agregação e a ordenação do Dashboard são recalculadas quando outra consulta atualiza a página, mesmo com as mesmas coleções de empresas e relatos. O custo adicional ocorre no navegador e não gera requisições. A relevância depende do volume das coleções.
+- As 41 imagens referenciadas existem. As cinco capturas do Dashboard representam a estrutura, a legibilidade, o estado parcial e a atualização exibidos pela solução. DASH-005 mostra acréscimos em Relatos e Pessoas, com o total de Empresas igual ao de DASH-001. A redução do total de Empresas após a exclusão foi registrada em REG-002.
+
+### Execução final
+
+Executar na raiz do repositório com o serviço `frontend` ativo.
+
+| Verificação | Comando | Resultado esperado | Resultado obtido | Status |
+| --- | --- | --- | --- | --- |
+| Tipos | `docker compose exec frontend pnpm exec tsc --noEmit -p tsconfig.app.json` | Sem erros de tipos. | Nenhum diagnóstico foi exibido. | Aprovado |
+| Lint | `docker compose exec frontend pnpm run lint` | Sem erros, com lint executado sem correção automática. | `eslint .` concluiu sem diagnósticos. | Aprovado |
+| Testes | `docker compose exec frontend pnpm test` | Suíte aprovada, com 67 casos esperados em 9 arquivos. | 67 testes em 9 arquivos passaram em 7,67 s. | Aprovado |
+| Build | `docker compose exec frontend pnpm run build` | TypeScript e bundle Vite concluídos. | 3.898 módulos transformados em 4 min 27 s. O JavaScript principal ficou com 1.317,15 kB minificado e 414,53 kB com gzip. | Aprovado |

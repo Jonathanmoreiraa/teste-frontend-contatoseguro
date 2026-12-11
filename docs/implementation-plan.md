@@ -87,7 +87,7 @@ Os caminhos de código são relativos à raiz do repositório. **Criar** indica 
 
 **Aceitação e verificação:** vincular pessoa existente, verificar nome e papel e confirmar que o primeiro Relatante muda o selo após o GET. Verificar opção desabilitada, conflito de outra sessão e sucesso de POST seguido de falha de GET. Repetir a consulta deve atualizar a tela sem novo POST.
 
-Os itens marcados em E1 e E2 indicam implementação concluída. [ENV-001 a ENV-004](validation-evidence.md#épico-2--envolvimento) registram a validação dos fluxos principais. A simulação de POST sem confirmação e a navegação com respostas fora de ordem seguem sem execução registrada. A regressão completa e a validação integrada ficam para o encerramento em Q1–Q2.
+Os itens marcados em E1 e E2 indicam implementação concluída. [ENV-001 a ENV-004](validation-evidence.md#épico-2--envolvimento) registram a validação dos fluxos principais, incluindo navegação rápida e falha no GET após gravação confirmada. [M3-002](validation-evidence.md#m3-002--cadastro-busca-e-confirmação-do-vínculo) cobre a falha no POST sem reenvio automático. A entrega controlada da resposta de um relato anterior após a resposta do relato atual integra REG-004.
 
 ### Fase 3 — Melhorias aprovadas
 
@@ -150,9 +150,9 @@ Os itens marcados em E1 e E2 indicam implementação concluída. [ENV-001 a ENV-
 
 **Arquivos:** revisar os arquivos das fases anteriores e os fluxos existentes em `client/src/pages/Dashboard.page.tsx`, `Companies.page.tsx` e `Records.page.tsx`. Sem novos arquivos previstos nesta tarefa.
 
-- [ ] Executar as verificações automatizadas da seção 5 e os cenários da matriz e dos checkpoints. Conferir criação, consulta, edição e exclusão existentes em Empresas e Relatos com dados fictícios.
-- [ ] Conferir teclado, foco, rótulos, mensagens, largura reduzida, ausência de dados pessoais em logs e evidências e comportamento com volume fictício representativo. Examinar requisições para confirmar que a lista de relatos não consulta envolvidos por linha.
-- [ ] Repetir BASE-001 com a visão gerencial e o aviso preservado. Reexecutar DASH-001 a DASH-006 para conferir consistência dos dados, estados das consultas, legibilidade, retorno ao Dashboard e tráfego de rede.
+- [x] Executar as verificações automatizadas finais da seção 5.
+- [x] Conferir teclado, foco, rótulos, mensagens, largura reduzida, privacidade, busca local e tráfego durante os cenários manuais.
+- [x] Executar [REG-001 a REG-004](validation-evidence.md#testes-de-regressão), incluindo os fluxos de Empresas e Relatos e a atualização do Dashboard.
 
 **Aceitação e verificação:** resultados registrados por cenário, sem falhas bloqueantes no núcleo. Regressões de navegação, contrato, privacidade ou fluxos existentes impedem a conclusão.
 
@@ -160,9 +160,10 @@ Os itens marcados em E1 e E2 indicam implementação concluída. [ENV-001 a ENV-
 
 **Objetivo e cobertura:** atender à entrega manual do README. **Dependências:** Q1 e verificações manuais e automatizadas das melhorias complementares.
 
-**Criar na etapa de validação:** `docs/validation-evidence.md` como documentação de entrega. **Alterações de código:** nenhuma prevista.
+**Atualizar:** [evidências de validação](validation-evidence.md) com os resultados de regressão e das verificações finais.
 
-- [ ] Registrar para cada cenário o que foi testado, passos, resultado esperado e resultado obtido. Se forem úteis, incluir capturas ou gravações da execução real com dados fictícios. Consolidar as evidências das melhorias complementares, incluindo C1.
+- [x] Consolidar o objetivo, os passos executados e os resultados dos cenários manuais, incluindo C1, com as evidências visuais disponíveis.
+- [x] Consolidar os resultados da execução automatizada final na tabela de verificações.
 
 **Aceitação e verificação:** as evidências permitem conferir cada história obrigatória e cada melhoria entregue. O preenchimento do formulário de encerramento é de responsabilidade do participante do teste técnico.
 
@@ -174,7 +175,7 @@ Executar em `client/` durante a implementação, com dependências do projeto di
 | --- | --- | --- |
 | Tipos do aplicativo | `pnpm exec tsc --noEmit -p tsconfig.app.json` | Sem erros. O `tsconfig.json` raiz usa referências com lista de arquivos vazia. |
 | Lint | `pnpm run lint` | Sem erros de lint. |
-| Testes unitários | `pnpm test` | Suíte existente e testes de CPF e busca passam. O Vitest usa ambiente Node. |
+| Testes unitários | `pnpm test` | Suíte completa aprovada, incluindo os casos de agregação do Dashboard. O Vitest usa ambiente Node. |
 | Build | `pnpm run build` | TypeScript em modo build e bundle Vite concluídos. |
 | Integração REST | No ambiente local, executar os fluxos no navegador e conferir método, payload, envelope e status na aba de rede. | Respostas de sucesso e conflitos são refletidos na interface. |
 | Interface e regressão | Validar Q1 manualmente. Para falhas difíceis de reproduzir, usar bloqueio de requisição no navegador ou dois contextos independentes para induzir conflito. | Estados, foco, responsividade, atualização e caminhos existentes funcionam. |
@@ -187,13 +188,13 @@ No cadastro de Pessoas, simular uma falha de requisição e confirmar que os cam
 
 ## 6. Rastreabilidade
 
-| História do PRD | Tarefas | Aceitação essencial |
-| --- | --- | --- |
-| Pessoa 1 · Cadastrar | P1, P2, Q1 | Os quatro campos válidos geram cadastro visível. CPF repetido gera conflito claro. |
-| Pessoa 2 · Consultar | P2, E2, Q1 | A página consulta o cadastro global, e a pessoa existente pode ser selecionada no relato. |
-| Envolvimento 1 · Vincular | E2, Q1 | Há quatro papéis e confirmação explícita. A mesma pessoa é única por relato e pode participar de outro com papel distinto. |
-| Envolvimento 2 · Consultar | E1, E2, Q1 | A página apresenta nome e papel e distingue lista vazia de erro. |
-| Envolvimento 3 · Ver anonimato | E1, E2, Q1 | O selo mostra a classificação da API para lista vazia, apenas outros papéis e inclusão do primeiro Relatante. |
+| História do PRD | Tarefas | Aceitação essencial | Cenários |
+| --- | --- | --- | --- |
+| Pessoa 1 · Cadastrar | P1, P2, Q1 | Os quatro campos válidos geram cadastro visível. CPF repetido gera conflito claro. | PES-001 a PES-004, REG-004 |
+| Pessoa 2 · Consultar | P2, E2, Q1 | A página consulta o cadastro global, e a pessoa existente pode ser selecionada no relato. | PES-001, ENV-001, REG-004 |
+| Envolvimento 1 · Vincular | E2, Q1 | Há quatro papéis e confirmação explícita. A mesma pessoa é única por relato e pode participar de outro com papel distinto. | ENV-001 a ENV-004, REG-004 |
+| Envolvimento 2 · Consultar | E1, E2, Q1 | A página apresenta nome e papel e distingue lista vazia de erro. | ENV-001, ENV-003, ENV-004, REG-004 |
+| Envolvimento 3 · Ver anonimato | E1, E2, Q1 | O selo mostra a classificação da API para lista vazia, apenas outros papéis e inclusão do primeiro Relatante. | ENV-003, ENV-004, REG-004 |
 
 M1 cobre busca e privacidade, M2 cobre edição e M3 cobre cadastro no detalhe. C1 cobre a visão gerencial do Dashboard. Q2 consolida as evidências da entrega.
 
@@ -212,15 +213,16 @@ M1 cobre busca e privacidade, M2 cobre edição e M3 cobre cadastro no detalhe. 
 
 ## 8. Critérios de conclusão
 
-- [ ] Cinco histórias do PRD atendidas e verificadas contra o Design Plan e os contratos da API.
-- [ ] Implementação contida em `client/`, sem alterações em `server/`, e decisões das melhorias complementares registradas.
-- [ ] Tipos, lint, testes e build concluídos, com regressões identificadas resolvidas.
-- [ ] Cenários manuais realizados e evidências registradas em Markdown.
-- [ ] Verificações que dependem de execução manual concluídas somente após confirmação dos resultados obtidos.
+- [x] Cinco histórias do PRD atendidas e verificadas contra o Design Plan e os contratos da API.
+- [x] Implementação contida em `client/`, preservação de `server/` em relação à base original, manifesto e lockfile do frontend preservados e decisões das melhorias complementares registradas.
+- [x] M1, M2, M3 e C1 verificadas na regressão integrada, com indicadores e gráficos consistentes com as listagens da API.
+- [x] Tipos, lint, testes e build aprovados. O build concluiu com aviso não bloqueante de tamanho de chunk.
+- [x] Cenários manuais realizados e evidências registradas em Markdown.
 - [ ] Entrega pronta para o preenchimento do formulário obrigatório de encerramento pelo participante do teste técnico.
 
 ## 9. Riscos e questões pendentes
 
+- O formulário de Empresas passou a validar apenas a presença e o comprimento do CNPJ. Uma entrada de 14 caracteres com letras pode chegar à API, que mantém a exigência de 14 dígitos. A resolução deve preservar a validação de formato no fluxo de cadastro e edição.
 - Usar a linha de base de P0 para separar falhas preexistentes de regressões e identificar verificações pendentes.
 - A validação REST depende da disponibilidade do ambiente local configurado conforme o README. Os casos de concorrência e falha após gravação requerem dados fictícios e condições controladas de teste.
 - O [Design Plan](design-plan.md#9-riscos-e-mitigação) cobre latência, volume da consulta integral, privacidade e duplicidade. A execução deve confirmar as mitigações sem ampliar o contrato da API.

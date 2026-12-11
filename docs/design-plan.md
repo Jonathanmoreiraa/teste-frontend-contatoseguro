@@ -154,11 +154,13 @@ Para o atalho de cadastro, verificar cancelamento, erro de CPF, seleção autom�
 
 Conferir CPF com e sem máscara, zero à esquerda, entrada inválida e duplicidade após normalização. Verificar homônimos com sufixos distintos e iguais, busca pelo CPF sem exibi-lo no resultado e ausência de campos desnecessários no seletor e na lista de envolvidos. Conferir se uma pessoa já vinculada aparece desabilitada com o papel legível e se um `409` por dados desatualizados preserva os campos e permite atualizar a lista. Com volume fictício representativo, observar o carregamento do cadastro e a resposta da busca local.
 
-Registrar cada cenário executado em Markdown com o que foi testado, passos, resultado esperado e resultado obtido. Capturas e gravações são opcionais, com evidência visual por épico recomendada pelo README. Preencher o formulário obrigatório no encerramento do teste técnico. Esta estratégia descreve validações futuras.
+No Dashboard, comparar os totais e distribuições com as listagens, conferir a atualização ao retornar após operações de cadastro e verificar o isolamento de falhas, a paginação local e a legibilidade por teclado e em largura reduzida.
+
+Registrar cada cenário executado em Markdown com o que foi testado, passos, resultado esperado e resultado obtido. Capturas e gravações são opcionais, com evidência visual por épico recomendada pelo README. Preencher o formulário obrigatório no encerramento do teste técnico.
 
 ## 11. Premissas e questões pendentes
 
-- A adequação foi avaliada por leitura do PRD, README, API e código local. O comportamento em execução será confirmado na validação manual.
+- Os resultados de execução são mantidos nas [evidências de validação](validation-evidence.md).
 - O PRD deixa aberta a posição do indicador de anonimato. A decisão aprovada coloca o indicador no detalhe do relato.
 - A edição de pessoas está aprovada para a Fase 3.
 - A C1 de Dashboard gerencial ocorre após a Fase 3 e antes da revisão integrada da Fase 4.
