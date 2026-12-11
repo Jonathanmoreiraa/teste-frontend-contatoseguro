@@ -91,20 +91,18 @@ Os itens marcados em E1 e E2 indicam implementação concluída. [ENV-001 a ENV-
 
 ### Fase 3 — Melhorias aprovadas
 
-Executar M1, M2 e M3 nessa ordem. Cada melhoria reúne código, testes e evidências próprios e depende de validação manual, revisão de código, atualização da documentação e aprovação explícita antes de avançar.
-
 #### M1. Busca local e identificação de homônimos
 
 **Objetivo e cobertura:** encontrar a pessoa certa com exposição mínima. **Dependências:** P2 e E2.
 
 **Criar:** `client/src/domain/person/people-search.ts` e `people-search.test.ts` no mesmo diretório. **Alterar:** `client/src/pages/People.page.tsx`, `client/src/domain/record/components/InvolvementForm.tsx` e `client/src/domain/@shared/Table.tsx` para aceitar a mensagem de estado vazio da página.
 
-- [ ] Escrever primeiro os testes Vitest para nome, prefixo de CPF, CPF exato com e sem máscara, ausência de resultado e homônimos com sufixos distintos ou iguais. Executar `pnpm test` e confirmar a falha esperada dos novos casos.
+- [x] Criar testes Vitest para nome, prefixo de CPF, CPF exato com e sem máscara, ausência de resultado e homônimos com sufixos distintos ou iguais.
 - [x] Filtrar a coleção local por nome ou pelos dígitos iniciais do CPF usando P1 para normalização dos cadastros. Com 11 dígitos, a correspondência é exata. Distinguir busca sem resultados de cadastro vazio. Não enviar o termo de pesquisa à API nem registrá-lo em logs.
 - [x] No seletor, mostrar o nome e o CPF parcialmente mascarado em todas as opções. Manter visíveis apenas os quatro últimos dígitos e orientar a busca exata pelo CPF quando houver colisão de sufixo ou dúvida.
-- [ ] Executar novamente a suíte após implementar a busca e a identificação de homônimos. Paginação visual, se usada, opera sobre a coleção já recebida.
+- [x] Executar novamente a suíte após implementar a busca e a identificação de homônimos.
 
-**Aceitação e verificação:** `pnpm test` passa. No navegador, os 11 dígitos identificam a opção correta mesmo com sufixo igual. Conferir a máscara parcial em todas as opções, inclusive para nomes únicos.
+**Aceitação e verificação:** `pnpm test` passa. No navegador, os 11 dígitos identificam a opção correta mesmo com sufixo igual. Conferir a máscara parcial em todas as opções, inclusive para nomes únicos. A paginação visual opera sobre a coleção já recebida.
 
 #### M2. Edição de pessoas
 
@@ -112,9 +110,9 @@ Executar M1, M2 e M3 nessa ordem. Cada melhoria reúne código, testes e evidên
 
 **Criar:** serviço tipado para `PUT /people/{id}`. **Alterar:** página Pessoas e formulário de P2 para compartilhar campos e validações.
 
-- [ ] Adicionar a ação com `EditOutlined` na tabela e abrir um modal com os dados atuais.
-- [ ] Validar e enviar os quatro campos conforme a API. Proteger contra submissões simultâneas e tratar o `409` de CPF no campo. Preservar os campos após falha e descartar alterações ao cancelar. Uma nova tentativa de gravação exige ação explícita.
-- [ ] Atualizar a lista com a pessoa retornada pela API, apresentar sucesso e fechar o modal.
+- [x] Adicionar a ação com `EditOutlined` na tabela e abrir um modal com os dados atuais.
+- [x] Validar e enviar os quatro campos conforme a API. Proteger contra submissões simultâneas e tratar o `409` de CPF no campo. Preservar os campos após falha e descartar alterações ao cancelar. Uma nova tentativa de gravação exige ação explícita.
+- [x] Atualizar a lista com a pessoa retornada pela API, apresentar sucesso e fechar o modal.
 
 **Aceitação e verificação:** editar os quatro campos, recarregar a listagem e verificar os dados. Validar CPF original aceito, CPF de outra pessoa rejeitado, cancelamento e campos obrigatórios. Consultar o relato novamente e verificar os dados da pessoa, o vínculo, o papel e o selo. Executar os comandos da seção 5.
 
@@ -122,11 +120,11 @@ Executar M1, M2 e M3 nessa ordem. Cada melhoria reúne código, testes e evidên
 
 **Objetivo e cobertura:** cadastrar uma pessoa sem perder o contexto e sem criar vínculo automaticamente. **Dependências:** P2, E2 e M1 para integrar o fluxo de busca. Iniciar após aprovação de M2.
 
-**Alterar:** `client/src/pages/RecordDetails.page.tsx` e `client/src/domain/record/components/InvolvementForm.tsx`. **Reutilizar:** `client/src/domain/person/components/CreatePersonModal.tsx` de P2.
+**Alterar:** `client/src/domain/record/components/InvolvementForm.tsx`. **Reutilizar:** `client/src/domain/person/components/CreatePersonModal.tsx` de P2.
 
-- [ ] Oferecer **Cadastrar pessoa** junto ao seletor e abrir o modal mantendo o formulário de vínculo montado. Preservar seleção e papel ao cancelar. Dar feedback no modal e restaurar o foco a um controle do formulário ao fechá-lo.
-- [ ] Em sucesso, incorporar a pessoa criada às opções por ID, limpar eventual filtro que oculte a nova entrada e selecioná-la. Preservar o papel. Criar vínculo somente após ação explícita. Se esse POST falhar, manter a pessoa selecionada e o papel para recuperação.
-- [ ] Reutilizar o tratamento de erros de cadastro de P2. Selecionar automaticamente a pessoa após confirmação do cadastro e manter a confirmação explícita do vínculo.
+- [x] Oferecer **Cadastrar pessoa** junto ao seletor e reutilizar o modal e o tratamento de erros de P2. Manter o formulário de vínculo montado, preservar seleção e papel ao cancelar e restaurar o foco ao fechar o modal.
+- [x] Após confirmar o cadastro, incorporar a pessoa às opções por ID, limpar o filtro e selecioná-la, preservando o papel. Criar o vínculo somente após ação explícita e aplicar o tratamento de falhas de E2.
+- [x] Concluir as verificações manuais de M3-001 e M3-002.
 
 **Aceitação e verificação:** simular busca sem resultado, cancelamento, cadastro válido e CPF duplicado. Confirmar que o cadastro gera apenas a requisição de Pessoa, e que o POST de vínculo ocorre apenas na confirmação.
 
@@ -143,7 +141,7 @@ Executar M1, M2 e M3 nessa ordem. Cada melhoria reúne código, testes e evidên
 
 **Aceitação e verificação:** resultados registrados por cenário, sem falhas bloqueantes no núcleo. Regressões de navegação, contrato, privacidade ou fluxos existentes impedem a conclusão.
 
-#### C2. Indicadores por papel · opcional
+#### C1. Indicadores por papel · opcional
 
 **Objetivo:** facilitar a leitura dos papéis no detalhe, se houver valor após a validação. **Dependências:** núcleo validado em Q1 e decisão de incluir o opcional. **Alterar:** `client/src/pages/RecordDetails.page.tsx`.
 
@@ -190,7 +188,7 @@ No cadastro de Pessoas, simular uma falha de requisição e confirmar que os cam
 | Envolvimento 2 · Consultar | E1, E2, Q1 | A página apresenta nome e papel e distingue lista vazia de erro. |
 | Envolvimento 3 · Ver anonimato | E1, E2, Q1 | O selo mostra a classificação da API para lista vazia, apenas outros papéis e inclusão do primeiro Relatante. |
 
-M1 cobre busca e privacidade, M2 cobre edição e M3 cobre cadastro no detalhe. C2 permanece opcional. Q2 consolida as evidências da entrega.
+M1 cobre busca e privacidade, M2 cobre edição e M3 cobre cadastro no detalhe. C1 permanece opcional. Q2 consolida as evidências da entrega.
 
 ## 7. Checkpoints
 

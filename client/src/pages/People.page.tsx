@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { Alert, Button, Empty, Flex, Input, type TableColumnsType, Typography } from 'antd';
+import { Alert, Button, Empty, Flex, Input, type InputRef, type TableColumnsType, Typography } from 'antd';
 
 import { EditOutlined } from '@ant-design/icons';
 import { hasServiceError } from '@domain/@shared/service.helper';
@@ -33,6 +33,20 @@ export function People() {
     const [tableVersion, setTableVersion] = useState(0);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [personToEdit, setPersonToEdit] = useState<Person.Model | null>(null);
+    const editTrigger = useRef<HTMLElement>(null);
+    const searchInput = useRef<InputRef>(null);
+
+    useLayoutEffect(() => {
+        const trigger = editTrigger.current;
+        if (personToEdit || !trigger)
+            return;
+
+        editTrigger.current = null;
+        if (trigger.isConnected && !trigger.matches(':disabled'))
+            trigger.focus();
+        else
+            searchInput.current?.focus();
+    }, [personToEdit]);
 
     useEffect(() => {
         let active = true;
@@ -80,7 +94,10 @@ export function People() {
                     title="Editar"
                     aria-label={`Editar ${person.name}`}
                     disabled={listState === 'loading'}
-                    onClick={() => setPersonToEdit(person)}
+                    onClick={event => {
+                        editTrigger.current = event.currentTarget;
+                        setPersonToEdit(person);
+                    }}
                 />
             ),
         },
@@ -114,6 +131,7 @@ export function People() {
             {(listState !== 'error' || people.length > 0) && (
                 <section aria-label="Lista de pessoas" aria-busy={listState === 'loading'}>
                     <Input
+                        ref={searchInput}
                         aria-label="Buscar por nome ou início do CPF"
                         placeholder="Buscar por nome ou início do CPF"
                         allowClear

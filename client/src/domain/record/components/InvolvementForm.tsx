@@ -23,18 +23,19 @@ type Props = {
     onRefreshInvolvements: () => void;
 };
 
-type PeopleState =
-    | { status: 'loading' | 'error' }
-    | { status: 'ready'; items: Person.Model[] };
+type PeopleState = {
+    status: 'loading' | 'error' | 'ready';
+    items: Person.Model[];
+    selectedId?: number;
+};
 
 const ROLE_OPTIONS = Object.entries(INVOLVEMENT_LABELS).map(([value, label]) => ({ value, label }));
 const SAVE_ERROR = 'Não foi possível confirmar o vínculo. Confira os dados e tente novamente.';
 
 export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, onConflict, onRecordUnavailable, onRefreshInvolvements }: Props) {
-    const [people, setPeople] = useState<PeopleState>({ status: 'loading' });
+    const [people, setPeople] = useState<PeopleState>({ status: 'loading', items: [] });
     const [search, setSearch] = useState('');
     const [attempt, setAttempt] = useState(0);
-    const [personId, setPersonId] = useState<number>();
     const [role, setRole] = useState<Involvement.Type>();
     const [error, setError] = useState<{ message: string; field?: 'person' } | null>(null);
     const [isSending, setIsSending] = useState(false);
@@ -61,16 +62,24 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
                     || response.statusCode !== 200 || !Array.isArray(response.data?.people)
                     || !response.data.people.every(person => person && Number.isSafeInteger(person.id)
                         && typeof person.name === 'string' && typeof person.cpf === 'string')) {
-                    setPeople({ status: 'error' });
+                    setPeople(current => ({ ...current, status: 'error' }));
                     return;
                 }
 
                 const items = response.data.people;
-                setPeople({ status: 'ready', items });
-                setPersonId(current => items.some(person => person.id === current) ? current : undefined);
+                const receivedIds = new Set(items.map(person => person.id));
+                setPeople(current => {
+                    // During a read, local items are people already confirmed by the create request.
+                    const available = [...current.items.filter(person => !receivedIds.has(person.id)), ...items];
+                    return {
+                        status: 'ready',
+                        items: available,
+                        selectedId: available.some(person => person.id === current.selectedId) ? current.selectedId : undefined,
+                    };
+                });
             } catch {
                 if (active)
-                    setPeople({ status: 'error' });
+                    setPeople(current => ({ ...current, status: 'error' }));
             }
         }
 
@@ -79,8 +88,16 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
     }, [attempt]);
 
     const refreshPeople = () => {
-        setPeople({ status: 'loading' });
+        setPeople(current => ({
+            ...current,
+            status: 'loading',
+            items: current.status === 'ready' ? [] : current.items,
+        }));
         setAttempt(value => value + 1);
+    };
+
+    const selectPerson = (selectedId: number | undefined) => {
+        setPeople(current => ({ ...current, selectedId }));
     };
 
     const closeCreateModal = () => {
@@ -89,16 +106,17 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
     };
 
     const handleCreated = (person: Person.Model) => {
-        setPeople(current => current.status === 'ready'
-            ? { status: 'ready', items: [person, ...current.items.filter(item => item.id !== person.id)] }
-            : current);
-        setPersonId(person.id);
+        setPeople(current => ({
+            ...current,
+            items: [person, ...current.items.filter(item => item.id !== person.id)],
+            selectedId: person.id,
+        }));
         setSearch('');
-        setError(current => current?.field === 'person' ? null : current);
+        setError(null);
     };
 
     const rolesByPerson = new Map(involvements?.map(item => [item.person_id, item.type]));
-    const items = people.status === 'ready' ? people.items : [];
+    const { items, selectedId } = people;
     const matchingIds = new Set(filterPeople(items, search).map(person => person.id));
     const options = items.map(({ id, name, cpf }) => {
         const maskedCpf = maskCpfForDisplay(cpf);
@@ -113,8 +131,8 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
             disabled: currentRole !== undefined,
         };
     });
-    const selectedOption = options.find(option => option.value === personId);
-    const canSubmit = involvements !== undefined && selectedOption !== undefined
+    const selectedOption = options.find(option => option.value === selectedId);
+    const canSubmit = people.status === 'ready' && involvements !== undefined && selectedOption !== undefined
         && !rolesByPerson.has(selectedOption.value) && isInvolvementType(role);
 
     const submit = async () => {
@@ -144,7 +162,7 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
                         if (description === 'Record not found') {
                             onRecordUnavailable();
                         } else if (description === 'Person not found') {
-                            setPersonId(undefined);
+                            selectPerson(undefined);
                             setError({
                                 field: 'person',
                                 message: 'A pessoa selecionada não está mais disponível. Selecione outra pessoa para continuar.',
@@ -161,7 +179,7 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
                     const saved = response.data?.involvement;
                     if (response.statusCode === 201 && saved?.record_id === recordId
                         && saved.person_id === input.person_id && saved.type === input.type) {
-                        setPersonId(undefined);
+                        selectPerson(undefined);
                         setRole(undefined);
                         onSaved();
                         return;
@@ -198,13 +216,13 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
                         validateStatus={personError ? 'error' : undefined}
                         extra={(
                             <>
-                                <div>Busque por nome ou pelo início do CPF. Se os finais coincidirem, use os 11 dígitos.</div>
+                                <div>Busque por nome ou pelo início do CPF.</div>
                                 <Button
                                     ref={createPersonButton}
                                     htmlType="button"
                                     size="small"
                                     icon={<UserAddOutlined />}
-                                    disabled={isSending || people.status !== 'ready'}
+                                    disabled={isSending || people.status === 'loading'}
                                     onClick={() => setIsCreateModalOpen(true)}
                                     style={{ marginTop: 8 }}
                                 >
@@ -228,9 +246,9 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
                                     setSearch('');
                             }}
                             filterOption={(_, option) => option !== undefined && matchingIds.has(option.value)}
-                            value={personId}
+                            value={selectedId}
                             onChange={value => {
-                                setPersonId(value);
+                                selectPerson(value);
                                 if (personError && value !== undefined)
                                     setError(null);
                             }}

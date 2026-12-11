@@ -247,21 +247,10 @@ Validação manual registrada nos cenários abaixo.
 
 | Verificação | Resultado esperado | Resultado obtido | Status |
 | --- | --- | --- | --- |
-| M1 · Testes de busca no Node.js | Validar busca por nome e CPF, busca sem resultados e máscara parcial do seletor. | Os 14 casos de `people-search.test.ts` passaram com `node:test`, incluindo prefixo compartilhado, zero à esquerda, máscara para nomes únicos e busca exata com sufixos iguais. | Aprovado |
-| M1 · Tipos · `docker compose exec frontend pnpm exec tsc --noEmit -p tsconfig.app.json` | Verificação concluída sem erros de tipos. | O TypeScript verificou o aplicativo com a máscara parcial nas opções e concluiu sem diagnósticos, usando resolução local alternativa das dependências. | Reexecução pendente no serviço `frontend` |
-| M1 · Vitest · `docker compose exec frontend pnpm test` | Suíte completa aprovada. | A execução anterior à busca progressiva aprovou 49 testes em 7 arquivos. | Reexecução pendente |
-| M1 · Lint · `docker compose exec frontend pnpm run lint` | Execução concluída sem erros de lint. | A saída da execução anterior com `--fix` apresenta o comando do ESLint sem diagnósticos no trecho registrado. | Reexecução pendente |
-| M1 · Build · `docker compose exec frontend pnpm run build` | Compilação TypeScript e geração do bundle concluídas. | Execução pendente no serviço `frontend`. | Pendente |
-| M2 · Testes isolados no Node.js | Verificar a requisição de edição, o retorno de conflito e as regressões de cadastro, CPF e busca. | Dois casos do serviço de edição passaram, cobrindo o PUT com os quatro campos e o retorno de `409` sem reenvio. Também passaram 32 casos existentes de cadastro, CPF e busca, com adaptadores para `node:test`. | Aprovado no escopo isolado |
-| M2 · Tipos · `docker compose exec frontend pnpm exec tsc --noEmit -p tsconfig.app.json` | Verificação concluída sem erros de tipos. | O aplicativo foi verificado sem diagnósticos usando resolução local alternativa das dependências. A execução com `pnpm` ficou bloqueada pela indisponibilidade do comando no ambiente Windows. | Pendente no serviço `frontend` |
-| M2 · Lint · `docker compose exec frontend pnpm run lint` | Execução concluída sem erros de lint. | O comando local ficou bloqueado pela indisponibilidade de `pnpm`. | Pendente |
-| M2 · Vitest · `docker compose exec frontend pnpm test` | Suíte completa aprovada. | O comando local ficou bloqueado pela indisponibilidade de `pnpm`. | Pendente |
-| M2 · Build · `docker compose exec frontend pnpm run build` | Compilação TypeScript e geração do bundle concluídas. | O comando local ficou bloqueado pela indisponibilidade de `pnpm`. | Pendente |
-| M3 · Simulação isolada do formulário de envolvimento | Verificar a seleção e o papel após cancelar e cadastrar, a atualização das opções e a confirmação explícita do vínculo. | Com componentes e serviços simulados no Node.js, cancelar preservou os campos e acionou o retorno de foco. O cadastro confirmado atualizou a opção por ID, limpou a busca, selecionou a nova pessoa e preservou o papel, sem nova consulta. O serviço de vínculo foi chamado apenas após a submissão explícita. | Aprovado no escopo isolado |
-| M3 · Tipos · `docker compose exec frontend pnpm exec tsc --noEmit -p tsconfig.app.json` | Verificação concluída sem erros de tipos. | O aplicativo foi verificado sem diagnósticos usando resolução local alternativa das dependências. A execução com `pnpm` ficou bloqueada pela indisponibilidade do comando no ambiente Windows. | Pendente no serviço `frontend` |
-| M3 · Lint · `docker compose exec frontend pnpm run lint` | Execução concluída sem erros de lint. | O comando local ficou bloqueado pela indisponibilidade de `pnpm`. | Pendente |
-| M3 · Vitest · `docker compose exec frontend pnpm test` | Suíte completa aprovada. | O comando local ficou bloqueado pela indisponibilidade de `pnpm`. | Pendente |
-| M3 · Build · `docker compose exec frontend pnpm run build` | Compilação TypeScript e geração do bundle concluídas. | O comando local ficou bloqueado pela indisponibilidade de `pnpm`. | Pendente |
+| Tipos · `pnpm exec tsc --noEmit -p tsconfig.app.json` | Sem erros de tipos. | Nenhum diagnóstico reportado. | Aprovado |
+| Lint · `pnpm run lint --fix` | Sem erros de lint. | Nenhum diagnóstico reportado. | Aprovado |
+| Vitest · `pnpm test` | Suíte completa aprovada. | 55 testes aprovados em 8 arquivos, em 6,84 s, incluindo 14 de busca e máscara de CPF e 2 do serviço de edição de pessoas. | Aprovado |
+| Build · `pnpm run build` | Compilação TypeScript e geração do bundle concluídas. | Build concluído com geração do bundle. | Aprovado |
 
 ### M1-001 — Busca local e estados vazios
 
@@ -295,9 +284,9 @@ Validação manual registrada nos cenários abaixo.
 
 - **Objetivo:** validar o preenchimento inicial, a atualização do cadastro e a reaplicação do filtro.
 - **Pré-condições:** pessoa fictícia com CPF iniciado por zero.
-- **Passos executados:** abrir a edição do cadastro com o nome “pessoa”, alterar o nome para “Pessoa 1” e confirmar. Conferir o cadastro na listagem.
-- **Resultado esperado:** o modal apresenta os dados atuais. O PUT recebe os quatro campos, com CPF em string de 11 dígitos e data em `YYYY-MM-DD`. A interface confirma a edição, fecha o modal e reaplica a busca ativa. A edição com o CPF original é aceita e as alterações persistem após recarregar.
-- **Resultado obtido:** a edição foi concluída com sucesso e a listagem exibiu o nome “Pessoa 1”.
+- **Passos executados:** aplicar um filtro na página Pessoas, abrir a edição do cadastro com o nome "pessoa" e conferir os quatro campos preenchidos. Alterar o nome para "Pessoa 1", manter o CPF original e confirmar. Conferir o PUT e a listagem com a busca ativa. Editar também o CPF, o e-mail e a data de nascimento e conferir a persistência após recarregar. Por teclado, cancelar uma edição e, em seguida, salvar uma alteração que retire a linha do filtro ativo.
+- **Resultado esperado:** o modal apresenta os dados atuais. O PUT recebe os quatro campos, com CPF em string de 11 dígitos e data em `YYYY-MM-DD`. A interface confirma a edição, fecha o modal e reaplica a busca ativa. A edição com o CPF original é aceita e as alterações persistem após recarregar. O foco retorna ao botão **Editar** ao cancelar e ao campo de busca se a linha sair do filtro ativo.
+- **Resultado obtido:** o modal apresentou os dados atuais. O PUT enviou os quatro campos no formato esperado e aceitou manter o CPF original com zero à esquerda. O filtro foi reaplicado após salvar e as alterações nos campos permaneceram após recarregar. O foco retornou ao botão **Editar** ao cancelar e ao campo de busca quando a linha saiu do filtro ativo.
 - **Status:** Aprovado.
 - **Evidências:**
 
@@ -328,27 +317,32 @@ Validação manual registrada nos cenários abaixo.
 
 - **Objetivo:** verificar a reutilização do modal de cadastro e a preservação do formulário de vínculo.
 - **Pré-condições:** relato disponível, pessoa fictícia selecionável e um CPF fictício já cadastrado.
-- **Procedimento previsto:** selecionar uma pessoa e um tipo de envolvimento. Acionar **Cadastrar pessoa** por teclado e verificar os campos vazios. Preencher o modal, cancelar e reabrir. Repetir o fechamento pelo botão do modal. Preencher com o CPF já cadastrado, confirmar e conferir a aba de rede. Repetir a navegação em janela estreita.
-- **Resultado esperado:** cancelar ou fechar descarta os campos internos, preserva a seleção e o tipo de envolvimento, restaura o foco à ação **Cadastrar pessoa** e não envia gravação. O CPF duplicado retorna HTTP `409` com indicação no campo. Os valores do modal permanecem disponíveis para correção e não há reenvio automático. A ação secundária e os campos permanecem utilizáveis em largura reduzida.
-- **Passos executados:** abrir **Cadastrar pessoa** no relato, preencher o formulário com um CPF já cadastrado e confirmar.
-- **Resultado obtido:** o modal permaneceu aberto com os campos preenchidos e exibiu **Este CPF já está cadastrado** no campo CPF.
-- **Status:** Conflito de CPF aprovado. Demais passos pendentes de confirmação.
+- **Passos executados:** selecionar uma pessoa e o papel **Relatante**. Abrir **Cadastrar pessoa** pelo teclado, preencher o modal e cancelar. Repetir o procedimento com o botão de fechamento do modal. Reabrir, preencher com um CPF já cadastrado e acionar **Cadastrar** repetidamente enquanto o envio estiver em andamento. Conferir as requisições na aba de rede.
+- **Resultado esperado:** cancelar ou fechar descarta os campos internos, preserva a seleção e o papel, restaura o foco à ação **Cadastrar pessoa** e não envia gravação. Cada submissão em andamento gera um único POST. O CPF duplicado retorna HTTP `409` com indicação no campo, e os valores do modal permanecem disponíveis para correção.
+- **Resultado obtido:** o cancelamento e o fechamento restauraram o foco à ação **Cadastrar pessoa**, mantiveram a seleção e o papel e não geraram gravações. Ao reabrir, o modal apresentou os campos vazios. A tentativa de cadastro com CPF duplicado gerou um único POST, que retornou HTTP `409`. O modal permaneceu aberto com os campos preenchidos e exibiu **Este CPF já está cadastrado** no campo CPF.
+- **Status:** Aprovado.
 - **Evidências:**
 
 ![Conflito de CPF no modal de cadastro aberto pelo relato](./evidences/people/M3-001-error-cpf.png)
 
 ### M3-002 — Cadastro, busca e confirmação do vínculo
 
-- **Objetivo:** validar o cadastro direto, a seleção automática e a independência das gravações.
-- **Pré-condições:** relato disponível, tipo de envolvimento selecionado e CPF fictício ainda não cadastrado.
-- **Procedimento previsto:** buscar por um termo sem correspondência, acionar **Cadastrar pessoa**, preencher os campos e confirmar. Conferir o seletor, o papel, a lista de envolvidos e a aba de rede. Abrir o seletor e buscar a nova pessoa pelo nome e pelo início do CPF. Só então acionar **Vincular pessoa**. Consultar o novo registro na página Pessoas e conferir a abertura dos modais de cadastro e edição dessa página.
-- **Resultado esperado:** o POST de cadastro gera uma única opção, selecionada ao fechar o modal, com o filtro limpo e o papel preservado. A busca local encontra a pessoa e a opção apresenta a máscara parcial do CPF. O vínculo só é gravado após **Vincular pessoa**, e a opção passa a indicar o papel e fica desabilitada. O cadastro está disponível na página Pessoas, onde o modal de cadastro abre vazio e o de edição carrega os dados atuais.
-- **Passos executados:** cadastrar uma pessoa pelo relato com um tipo de envolvimento selecionado. Conferir a seleção, o tipo e a lista de envolvidos antes de acionar **Vincular pessoa**.
-- **Resultado obtido:** o cadastro foi concluído, a nova pessoa ficou selecionada e o tipo de envolvimento foi preservado. A lista de envolvidos permaneceu sem o novo vínculo antes da confirmação.
-- **Status:** Cadastro e seleção automática aprovados. Demais passos pendentes de confirmação.
+- **Objetivo:** validar o cadastro direto após falha na consulta de pessoas, a seleção automática e a independência das gravações.
+- **Pré-condições:** relato disponível sem Relatante e CPF fictício ainda não cadastrado.
+- **Passos executados:** bloquear a URL de `/people` na aba de rede e abrir o relato. Após a falha do GET, remover o bloqueio sem recarregar a página. Selecionar **Relatante**, cadastrar uma pessoa e conferir o formulário antes de repetir a consulta por **Tentar novamente**. Buscar a pessoa recém-cadastrada por nome e pelo início do CPF. Conferir as requisições, a lista e o selo antes e depois de acionar **Vincular pessoa**.
+- **Resultado esperado:** a falha do GET permite o cadastro e mantém o vínculo bloqueado até a reconsulta bem-sucedida. A pessoa criada permanece selecionada, com o papel preservado e uma única opção que apresenta a máscara parcial do CPF. O POST de vínculo ocorre somente após a confirmação. A consulta seguinte atualiza a lista e o selo para **Identificado** e desabilita a opção com a indicação do papel.
+- **Resultado obtido:** o cadastro foi concluído após a falha da consulta. A pessoa ficou selecionada como **Relatante** e o vínculo permaneceu bloqueado até a reconsulta. Após o GET bem-sucedido, a pessoa continuou selecionada e foi localizada uma única vez por nome e pelo início do CPF, com o documento parcialmente mascarado. Antes da confirmação, a lista permaneceu sem o novo vínculo e o selo exibiu **Anônimo**. A confirmação gerou um único POST de vínculo, seguido da atualização da lista e do selo para **Identificado**. A opção ficou desabilitada com a indicação **Já vinculada como Relatante**.
+- **Status:** Aprovado.
 - **Evidências:**
 
 ![Pessoa cadastrada e selecionada no relato antes da confirmação do vínculo](./evidences/people/M3-002-add-person-in-report-screen.png)
+
+#### Falha no envio do vínculo
+
+- **Passos executados:** simular uma falha no POST de vínculo e conferir o estado do formulário e as requisições. Em seguida, cadastrar outra pessoa pelo relato.
+- **Resultado esperado:** após a falha, a pessoa e o papel permanecem selecionados e qualquer nova tentativa de vínculo exige confirmação explícita. Após o cadastro de outra pessoa, o alerta anterior desaparece.
+- **Resultado obtido:** a pessoa e o papel permaneceram selecionados, sem reenvio automático. O cadastro de outra pessoa limpou o alerta da tentativa anterior.
+- **Status:** Aprovado.
 
 ## Testes de regressão
 
@@ -356,4 +350,4 @@ Validação pendente. A cobertura prevista inclui a repetição dos cenários BA
 
 ## Verificações finais de qualidade
 
-Validação integrada pendente. A cobertura prevista inclui tipos, lint, testes automatizados, build e integração com a API.
+As verificações automatizadas e manuais da Fase 3 foram concluídas. A regressão ampla e a validação integrada final estão previstas em Q1–Q2 da Fase 4.
