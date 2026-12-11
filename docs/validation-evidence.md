@@ -252,6 +252,11 @@ Validação manual registrada nos cenários abaixo.
 | M1 · Vitest · `docker compose exec frontend pnpm test` | Suíte completa aprovada. | A execução anterior à busca progressiva aprovou 49 testes em 7 arquivos. | Reexecução pendente |
 | M1 · Lint · `docker compose exec frontend pnpm run lint` | Execução concluída sem erros de lint. | A saída da execução anterior com `--fix` apresenta o comando do ESLint sem diagnósticos no trecho registrado. | Reexecução pendente |
 | M1 · Build · `docker compose exec frontend pnpm run build` | Compilação TypeScript e geração do bundle concluídas. | Execução pendente no serviço `frontend`. | Pendente |
+| M2 · Testes isolados no Node.js | Verificar a requisição de edição, o retorno de conflito e as regressões de cadastro, CPF e busca. | Dois casos do serviço de edição passaram, cobrindo o PUT com os quatro campos e o retorno de `409` sem reenvio. Também passaram 32 casos existentes de cadastro, CPF e busca, com adaptadores para `node:test`. | Aprovado no escopo isolado |
+| M2 · Tipos · `docker compose exec frontend pnpm exec tsc --noEmit -p tsconfig.app.json` | Verificação concluída sem erros de tipos. | O aplicativo foi verificado sem diagnósticos usando resolução local alternativa das dependências. A execução com `pnpm` ficou bloqueada pela indisponibilidade do comando no ambiente Windows. | Pendente no serviço `frontend` |
+| M2 · Lint · `docker compose exec frontend pnpm run lint` | Execução concluída sem erros de lint. | O comando local ficou bloqueado pela indisponibilidade de `pnpm`. | Pendente |
+| M2 · Vitest · `docker compose exec frontend pnpm test` | Suíte completa aprovada. | O comando local ficou bloqueado pela indisponibilidade de `pnpm`. | Pendente |
+| M2 · Build · `docker compose exec frontend pnpm run build` | Compilação TypeScript e geração do bundle concluídas. | O comando local ficou bloqueado pela indisponibilidade de `pnpm`. | Pendente |
 
 ### M1-001 — Busca local e estados vazios
 
@@ -280,6 +285,39 @@ Validação manual registrada nos cenários abaixo.
 ![Busca por nome no seletor do relato com CPF parcialmente mascarado](./evidences/people/M1-002-01-search-person-by-name.png)
 
 ![Busca por CPF no seletor do relato com documento parcialmente mascarado na opção](./evidences/people/M1-002-02-search-person-by-doc.png)
+
+### M2-001 — Edição, persistência e busca
+
+- **Objetivo:** validar o preenchimento inicial, a atualização do cadastro e a reaplicação do filtro.
+- **Pré-condições:** pessoa fictícia com CPF iniciado por zero.
+- **Passos executados:** abrir a edição do cadastro com o nome “pessoa”, alterar o nome para “Pessoa 1” e confirmar. Conferir o cadastro na listagem.
+- **Resultado esperado:** o modal apresenta os dados atuais. O PUT recebe os quatro campos, com CPF em string de 11 dígitos e data em `YYYY-MM-DD`. A interface confirma a edição, fecha o modal e reaplica a busca ativa. A edição com o CPF original é aceita e as alterações persistem após recarregar.
+- **Resultado obtido:** a edição foi concluída com sucesso e a listagem exibiu o nome “Pessoa 1”.
+- **Status:** Aprovado.
+- **Evidências:**
+
+![Cadastro exibido na listagem após a atualização do nome](./evidences/people/M2-001-update-name-person.png)
+
+### M2-002 — Validação, conflito e cancelamento
+
+- **Objetivo:** verificar a validação dos campos, o tratamento do conflito e o descarte das alterações.
+- **Pré-condições:** dois cadastros fictícios com CPFs distintos.
+- **Passos executados:** verificar a indicação de campos obrigatórios e tentar salvar com o CPF de outro cadastro. Conferir a resposta de conflito e os valores no modal, corrigir o CPF e confirmar novamente. Verificar o descarte das alterações ao cancelar ou fechar e a proteção da submissão contra cliques repetidos.
+- **Resultado esperado:** campos ausentes recebem indicação sem envio. O CPF de outra pessoa retorna HTTP `409` com mensagem no campo CPF, e o modal preserva os valores para correção e nova tentativa explícita. Cancelar ou fechar descarta a alteração e, ao reabrir, são exibidos os dados salvos. Cada submissão em andamento dispara um único PUT.
+- **Resultado obtido:** os campos obrigatórios foram validados. O CPF de outro cadastro foi rejeitado com mensagem no campo CPF e os valores permaneceram disponíveis para correção. O cancelamento e o fechamento descartaram as alterações, e a proteção contra submissões repetidas funcionou conforme esperado.
+- **Status:** Aprovado.
+- **Evidências:**
+
+![Mensagem de conflito de CPF no modal de edição](./evidences/people/M2-002-error-to-update-cpf.png)
+
+### M2-003 — Vínculos existentes e interface
+
+- **Objetivo:** validar a atualização do cadastro no relato associado e a usabilidade da edição.
+- **Pré-condições:** pessoa fictícia vinculada a um relato.
+- **Passos executados:** conferir o nome, o papel e o selo do relato. Editar o nome na página Pessoas e consultar novamente o detalhe do relato. Conferir a ação de edição e o modal em janela estreita e por teclado.
+- **Resultado esperado:** após a nova consulta, o relato exibe o nome atualizado com o mesmo vínculo, papel e selo. A opção da pessoa continua desabilitada com indicação do papel no seletor. A ação e o modal seguem o padrão de Empresas e permanecem utilizáveis em largura reduzida e por teclado.
+- **Resultado obtido:** após nova consulta, o relato exibiu o nome atualizado e preservou o vínculo, o papel e o selo. A pessoa vinculada continuou desabilitada no seletor, com indicação do papel. A edição permaneceu utilizável por teclado e em largura reduzida.
+- **Status:** Aprovado.
 
 ## Testes de regressão
 
