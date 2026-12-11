@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 
 import { Alert, Button, Empty, Flex, Input, type TableColumnsType, Typography } from 'antd';
 
+import { EditOutlined } from '@ant-design/icons';
 import { hasServiceError } from '@domain/@shared/service.helper';
 import { Table } from '@domain/@shared/Table';
 import { listPeople } from '@domain/person/api/list-people.service';
 import { CreatePersonModal } from '@domain/person/components/CreatePersonModal';
+import { PersonModal } from '@domain/person/components/PersonModal';
 import { filterPeople } from '@domain/person/people-search';
 import type { Person } from '@domain/person/person.type';
 import dayjs from 'dayjs';
@@ -30,6 +32,7 @@ export function People() {
     const [attempt, setAttempt] = useState(0);
     const [tableVersion, setTableVersion] = useState(0);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [personToEdit, setPersonToEdit] = useState<Person.Model | null>(null);
 
     useEffect(() => {
         let active = true;
@@ -62,6 +65,26 @@ export function People() {
         setTableVersion(version => version + 1);
     };
 
+    const handleUpdated = (person: Person.Model) => {
+        setPeople(current => current.map(item => item.id === person.id ? person : item));
+    };
+
+    const columns: TableColumnsType<Person.Model> = [
+        ...COLUMNS,
+        {
+            key: 'actions',
+            render: (_, person) => (
+                <Button
+                    type="text"
+                    icon={<EditOutlined />}
+                    title="Editar"
+                    aria-label={`Editar ${person.name}`}
+                    disabled={listState === 'loading'}
+                    onClick={() => setPersonToEdit(person)}
+                />
+            ),
+        },
+    ];
     const filteredPeople = filterPeople(people, search);
     const emptyText = (
         <Empty
@@ -101,7 +124,7 @@ export function People() {
                     />
                     <Table
                         key={tableVersion}
-                        columns={COLUMNS}
+                        columns={columns}
                         dataSource={filteredPeople}
                         loading={listState === 'loading'}
                         scroll={{ x: 'max-content' }}
@@ -112,6 +135,9 @@ export function People() {
 
             {isModalOpen && (
                 <CreatePersonModal onClose={() => setIsModalOpen(false)} onCreated={handleCreated} />
+            )}
+            {personToEdit && (
+                <PersonModal person={personToEdit} onClose={() => setPersonToEdit(null)} onSaved={handleUpdated} />
             )}
         </main>
     );
