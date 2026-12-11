@@ -37,7 +37,7 @@ A implementação futura fica em `client/`, preserva `server/` e segue a [API ex
 | --- | --- |
 | Obrigatório pelo PRD | Cadastro e consulta de pessoas, criação e consulta de vínculos e indicação de anonimato. |
 | Melhorias complementares · Fase 3 | M1: busca por nome ou CPF e identificação de homônimos. M2: edição na página Pessoas. M3: cadastro pelo seletor do relato com seleção automática. |
-| Opcional | Indicadores por papel no detalhe, se contribuírem para a leitura após a validação dos fluxos principais. |
+| Melhoria complementar · Antes da Fase 4 | C1: Dashboard gerencial com totais de empresas, relatos e pessoas, distribuição de relatos por status e contagem por empresa. |
 | Fora do escopo | Exclusão de pessoas, remoção ou troca de papel de vínculos, selo de anonimato na listagem geral, fluxo completo de investigação, autenticação e controle de acesso, notificações externas e aplicativo móvel. |
 
 ## 5. Solução existente
@@ -101,6 +101,16 @@ Na lista de envolvidos, mostrar nome e papel. Em todas as opções do seletor, p
 
 Essa escolha reduz a exposição visual. Como a API envia os campos completos ao navegador, ela não restringe o acesso aos dados da resposta. Usar dados fictícios nas evidências de validação.
 
+### 6.8. Dashboard gerencial
+
+A C1 de Dashboard gerencial substitui a proposta de indicadores por papel no detalhe do relato. A página inicial preserva a mensagem de boas-vindas e o aviso sobre dados de exemplo. Abaixo, apresenta três indicadores compactos e dois cartões de gráfico, dispostos lado a lado quando houver largura suficiente.
+
+Os totais correspondem ao tamanho das coleções completas de `GET /companies`, `GET /records` e `GET /people`. As listagens excluem registros removidos logicamente. O total de relatos inclui os arquivados. As três consultas são iniciadas em paralelo na entrada ou no retorno ao Dashboard. A distribuição por status e a contagem por empresa compartilham a mesma resposta de relatos. O indicador de pessoas mantém somente a contagem em estado.
+
+A rosca em SVG utiliza os quatro status do contrato e os rótulos existentes no frontend. A legenda apresenta rótulos e quantidades em texto. O gráfico de barras horizontais usa `company_id` para associar relatos a empresas, com ordenação decrescente pela quantidade e desempate por nome e identificador. A paginação local exibe até oito empresas por página, com escala constante e quantidades visíveis, inclusive para empresas sem relatos quando a coleção de relatos contém dados. SVG e CSS atendem ao desenho com as dependências atuais.
+
+Cada consulta tem estados próprios de carregamento, sucesso e falha. O valor zero depende de uma consulta bem-sucedida. Os gráficos distinguem ausência de dados de indisponibilidade e mantêm a informação em texto. Se as coleções de empresas e relatos divergirem na associação por identificador, o gráfico de barras sinaliza a inconsistência até uma nova consulta. A API entrega coleções completas, portanto o volume das respostas cresce com os cadastros. A paginação limita a exibição no navegador.
+
 ## 7. Rastreabilidade dos requisitos
 
 | História do PRD | Tela ou componente | Endpoint | Critério de aceitação |
@@ -150,4 +160,5 @@ Registrar cada cenário executado em Markdown com o que foi testado, passos, res
 
 - A adequação foi avaliada por leitura do PRD, README, API e código local. O comportamento em execução será confirmado na validação manual.
 - O PRD deixa aberta a posição do indicador de anonimato. A decisão aprovada coloca o indicador no detalhe do relato.
-- A edição de pessoas está aprovada para a Fase 3. Indicadores por papel permanecem opcionais na Fase 4.
+- A edição de pessoas está aprovada para a Fase 3.
+- A C1 de Dashboard gerencial ocorre após a Fase 3 e antes da revisão integrada da Fase 4.

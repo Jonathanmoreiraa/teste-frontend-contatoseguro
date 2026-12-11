@@ -12,7 +12,7 @@ Entregar ao membro de comitê o cadastro global de pessoas, a consulta e criaç�
 
 ## 3. Estratégia de implementação
 
-Registrar a linha de base em P0 antes de implementar. Entregar Pessoas primeiro, incluindo a integração inicial necessária. O detalhe de Relatos usa esse cadastro para criar vínculos. Após validar os fluxos obrigatórios, executar busca, edição de pessoas e cadastro pelo seletor na Fase 3. Indicadores por papel permanecem condicionais na Fase 4. As verificações são incrementais e culminam na revisão integrada e nas evidências.
+Registrar a linha de base em P0 antes de implementar. Entregar Pessoas primeiro, incluindo a integração inicial necessária. O detalhe de Relatos usa esse cadastro para criar vínculos. Após validar os fluxos obrigatórios, executar busca, edição de pessoas e cadastro pelo seletor na Fase 3. A C1 de Dashboard gerencial substitui a proposta de indicadores por papel e ocorre entre a Fase 3 e a Fase 4. As verificações são incrementais e culminam na revisão integrada e nas evidências.
 
 Manter estado local às telas, serviços tipados por domínio e formulários do Ant Design. Aproveitar `findRecord` existente. Manter operações de consulta, cadastro e vínculo independentes, com nova tentativa dirigida à operação que falhou.
 
@@ -128,34 +128,41 @@ Os itens marcados em E1 e E2 indicam implementação concluída. [ENV-001 a ENV-
 
 **Aceitação e verificação:** simular busca sem resultado, cancelamento, cadastro válido e CPF duplicado. Confirmar que o cadastro gera apenas a requisição de Pessoa, e que o POST de vínculo ocorre apenas na confirmação.
 
-### Fase 4 — Qualidade, melhorias condicionais e entrega
+### Melhoria complementar — C1 (antes da Fase 4)
+
+#### C1. Dashboard gerencial
+
+**Objetivo e cobertura:** apresentar ao membro de comitê os totais de empresas, relatos e pessoas, a distribuição de relatos por status e a contagem por empresa. **Dependência:** Fase 3 concluída.
+
+**Alterar** `client/src/pages/Dashboard.page.tsx`. **Criar** `client/src/pages/Dashboard.css`, `client/src/pages/dashboard-metrics.ts` e `client/src/pages/dashboard-metrics.test.ts`. Reutilizar os serviços de listagem, tipos, rótulos de status e componentes do Ant Design existentes.
+
+- Consultar as três listagens em paralelo a cada entrada no Dashboard. Manter carregamento, sucesso, falha e nova tentativa independentes por consulta. Compartilhar a resposta de relatos entre o indicador e os gráficos.
+- Agregar os relatos por status e empresa, com testes Vitest para dados vazios, diferentes distribuições, empresas sem relatos, empates e divergência na associação.
+- Preservar a boas-vindas e o aviso de dados de exemplo. Exibir rótulos e quantidades em texto, rosca em SVG e barras horizontais em CSS, com paginação local de até oito empresas por página.
+
+**Aceitação e verificação:** contagens consistentes com as listagens da API, estados distintos de vazio e falha, apresentação legível em larguras reduzidas e três GETs de listagem por entrada no Dashboard na configuração atual, com nova tentativa restrita à consulta afetada.
+
+### Fase 4 — Qualidade e entrega
 
 #### Q1. Revisão integrada do núcleo
 
-**Objetivo e cobertura:** validar as cinco histórias e preservar os fluxos existentes. **Dependências:** P2 e E2 para o núcleo, M1 a M3 para os cenários complementares.
+**Objetivo e cobertura:** validar as cinco histórias e preservar os fluxos existentes. **Dependências:** P2 e E2 para o núcleo, M1 a M3 e C1 para os cenários complementares.
 
 **Arquivos:** revisar os arquivos das fases anteriores e os fluxos existentes em `client/src/pages/Dashboard.page.tsx`, `Companies.page.tsx` e `Records.page.tsx`. Sem novos arquivos previstos nesta tarefa.
 
 - [ ] Executar as verificações automatizadas da seção 5 e os cenários da matriz e dos checkpoints. Conferir criação, consulta, edição e exclusão existentes em Empresas e Relatos com dados fictícios.
 - [ ] Conferir teclado, foco, rótulos, mensagens, largura reduzida, ausência de dados pessoais em logs e evidências e comportamento com volume fictício representativo. Examinar requisições para confirmar que a lista de relatos não consulta envolvidos por linha.
+- [ ] Repetir BASE-001 com a visão gerencial e o aviso preservado. Reexecutar DASH-001 a DASH-006 para conferir consistência dos dados, estados das consultas, legibilidade, retorno ao Dashboard e tráfego de rede.
 
 **Aceitação e verificação:** resultados registrados por cenário, sem falhas bloqueantes no núcleo. Regressões de navegação, contrato, privacidade ou fluxos existentes impedem a conclusão.
 
-#### C1. Indicadores por papel · opcional
-
-**Objetivo:** facilitar a leitura dos papéis no detalhe, se houver valor após a validação. **Dependências:** núcleo validado em Q1 e decisão de incluir o opcional. **Alterar:** `client/src/pages/RecordDetails.page.tsx`.
-
-- [ ] Derivar contagens dos vínculos já carregados, sem consulta adicional. Preservar a origem do selo em `is_anonymous`.
-
-**Aceitação e verificação:** as contagens correspondem à lista disponível e refletem as atualizações confirmadas. O selo mantém a semântica da API.
-
 #### Q2. Consolidar evidências
 
-**Objetivo e cobertura:** atender à entrega manual do README. **Dependências:** Q1 e verificações das melhorias condicionais que forem incluídas.
+**Objetivo e cobertura:** atender à entrega manual do README. **Dependências:** Q1 e verificações manuais e automatizadas das melhorias complementares.
 
 **Criar na etapa de validação:** `docs/validation-evidence.md` como documentação de entrega. **Alterações de código:** nenhuma prevista.
 
-- [ ] Registrar para cada cenário o que foi testado, passos, resultado esperado e resultado obtido. Se forem úteis, incluir capturas ou gravações da execução real com dados fictícios. Identificar melhorias condicionais executadas ou deixadas de fora.
+- [ ] Registrar para cada cenário o que foi testado, passos, resultado esperado e resultado obtido. Se forem úteis, incluir capturas ou gravações da execução real com dados fictícios. Consolidar as evidências das melhorias complementares, incluindo C1.
 
 **Aceitação e verificação:** as evidências permitem conferir cada história obrigatória e cada melhoria entregue. O preenchimento do formulário de encerramento é de responsabilidade do participante do teste técnico.
 
@@ -188,7 +195,7 @@ No cadastro de Pessoas, simular uma falha de requisição e confirmar que os cam
 | Envolvimento 2 · Consultar | E1, E2, Q1 | A página apresenta nome e papel e distingue lista vazia de erro. |
 | Envolvimento 3 · Ver anonimato | E1, E2, Q1 | O selo mostra a classificação da API para lista vazia, apenas outros papéis e inclusão do primeiro Relatante. |
 
-M1 cobre busca e privacidade, M2 cobre edição e M3 cobre cadastro no detalhe. C1 permanece opcional. Q2 consolida as evidências da entrega.
+M1 cobre busca e privacidade, M2 cobre edição e M3 cobre cadastro no detalhe. C1 cobre a visão gerencial do Dashboard. Q2 consolida as evidências da entrega.
 
 ## 7. Checkpoints
 
@@ -200,12 +207,13 @@ M1 cobre busca e privacidade, M2 cobre edição e M3 cobre cadastro no detalhe. 
 | M1 | Busca local e CPF parcialmente mascarado em todas as opções, inclusive para sufixos iguais. | Exposição do CPF completo nas opções, requisição por termo ou opção vinculada habilitada. |
 | M2 | Edição e persistência verificadas, com os vínculos preservados. | Perda de vínculo, conflito sem feedback ou dados divergentes após reconsulta. |
 | M3 | Cadastro pelo relato verificado, com seleção automática e papel preservado. | Perda de estado, CPF duplicado sem feedback ou vínculo criado sem confirmação. |
+| C1 | Indicadores e gráficos consistentes com a API, verificações automatizadas e cenários DASH-001 a DASH-006 registrados. | Contagem incorreta, falha exibida como zero, dados ilegíveis ou requisições redundantes na configuração atual. |
 | Q1–Q2 | Qualidade, integração, regressões, cenários manuais e evidências concluídos. | Falha nos requisitos obrigatórios, regressão identificada ou falta de evidência. |
 
 ## 8. Critérios de conclusão
 
 - [ ] Cinco histórias do PRD atendidas e verificadas contra o Design Plan e os contratos da API.
-- [ ] Implementação contida em `client/`, sem alterações em `server/`, e decisões condicionais registradas.
+- [ ] Implementação contida em `client/`, sem alterações em `server/`, e decisões das melhorias complementares registradas.
 - [ ] Tipos, lint, testes e build concluídos, com regressões identificadas resolvidas.
 - [ ] Cenários manuais realizados e evidências registradas em Markdown.
 - [ ] Verificações que dependem de execução manual concluídas somente após confirmação dos resultados obtidos.

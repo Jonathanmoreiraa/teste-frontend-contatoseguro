@@ -344,9 +344,66 @@ Validação manual registrada nos cenários abaixo.
 - **Resultado obtido:** a pessoa e o papel permaneceram selecionados, sem reenvio automático. O cadastro de outra pessoa limpou o alerta da tentativa anterior.
 - **Status:** Aprovado.
 
+## C1 — Dashboard gerencial
+
+A C1 substitui a proposta de indicadores por papel no detalhe do relato e precede a Fase 4. Os seis cenários funcionais foram executados e aprovados no ambiente local.
+
+### DASH-001 — Exibição e consistência dos indicadores
+
+- **Passos executados:** abrir o Dashboard com os dados fictícios disponíveis no ambiente de teste. Comparar os cartões com as listagens de Empresas, Relatos e Pessoas no mesmo momento.
+- **Resultado esperado:** cada cartão corresponde à respectiva listagem. Relatos arquivados, quando presentes, integram a contagem. A mensagem de boas-vindas e o aviso sobre dados de exemplo continuam visíveis.
+- **Resultado obtido:** Os cartões corresponderam às listagens de Empresas, Relatos e Pessoas. A mensagem de boas-vindas e o aviso sobre dados de exemplo permaneceram visíveis.
+- **Status:** Aprovado.
+
+![Dashboard com os indicadores e gráficos](./evidences/dashboard/DASH-001-dashboard.png)
+
+### DASH-002 — Distribuição dos dados nos gráficos
+
+- **Passos executados:** comparar a distribuição exibida com os status e as empresas dos relatos já cadastrados. Quando a base contiver um único status ou empresas sem relatos, conferir também a apresentação dessas condições.
+- **Resultado esperado:** os rótulos, as quantidades e as proporções da rosca correspondem à distribuição dos relatos por status. As barras correspondem aos vínculos por empresa. Um único status presente ocupa toda a rosca, e empresas sem relatos aparecem com zero quando há relatos na base.
+- **Resultado obtido:** Os valores e as proporções da rosca corresponderam aos status dos relatos, e as barras refletiram os vínculos por empresa. Os dois gráficos apresentaram rótulos e quantidades em texto.
+- **Status:** Aprovado.
+
+### DASH-003 — Carregamento, ausência de dados e falhas
+
+- **Passos executados:** simular rede lenta ao abrir o Dashboard. Repetir com uma base sem cadastros e, separadamente, com empresas cadastradas e nenhum relato. Com a base de teste disponível, bloquear cada rota de listagem isoladamente na aba de rede. Remover o bloqueio e repetir a consulta pela ação exibida no indicador afetado.
+- **Resultado esperado:** enquanto a resposta está pendente, a área afetada indica carregamento. Uma listagem bem-sucedida e vazia produz total zero. Os gráficos mostram mensagem de ausência quando aplicável. A falha torna o indicador e os gráficos dependentes indisponíveis, mantém os demais dados disponíveis e permite nova tentativa da rota afetada.
+- **Resultado obtido:** A interface distinguiu carregamento, ausência de dados e falha. Na captura, Relatos ficou indisponível e apresentou a ação **Tentar novamente**. Os indicadores de Empresas e Pessoas continuaram visíveis, enquanto os gráficos dependentes exibiram avisos.
+- **Status:** Aprovado.
+
+![Falha parcial no carregamento dos relatos](./evidences/dashboard/DASH-003-01-dashboard-load-error.png)
+
+### DASH-004 — Responsividade e legibilidade
+
+- **Passos executados:** usar os cadastros fictícios disponíveis, incluindo nomes longos ou homônimos quando presentes. Validar a paginação se os cadastros excederem a capacidade de uma página. Conferir o Dashboard em janela larga e estreita, inclusive com o menu recolhido. Percorrer os controles por teclado, abrir outra página de barras, se disponível, e verificar os nomes, as quantidades e a ordem de leitura dos rótulos e listas na árvore de acessibilidade do navegador.
+- **Resultado esperado:** os gráficos se reorganizam conforme o espaço disponível. Nomes e quantidades são legíveis em texto e os cadastros homônimos ficam distinguíveis. A paginação permite consultar todas as empresas pelo teclado, mantendo a mesma escala entre páginas.
+- **Resultado obtido:** Em largura reduzida, os cartões e gráficos foram empilhados. Os nomes, os status e as quantidades permaneceram legíveis.
+- **Status:** Aprovado.
+
+![Dashboard em largura de 393 px](./evidences/dashboard/DASH-004-dashboard-small.png)
+
+### DASH-005 — Atualização após retornar ao Dashboard
+
+- **Passos executados:** registrar o estado inicial do Dashboard na base de teste. Cadastrar uma empresa e uma pessoa, criar um relato para a nova empresa e alterar a empresa e o status de outro relato. Retornar ao Dashboard após cada operação e comparar os cartões e gráficos com as listagens correspondentes.
+- **Resultado esperado:** o Dashboard consulta novamente os dados ao retornar. Após as inclusões, os cartões correspondem às listagens atualizadas. A edição muda as distribuições conforme os campos gravados e preserva o total de relatos.
+- **Resultado obtido:** Ao retornar ao Dashboard, os indicadores e os gráficos refletiram as alterações na base. Em relação à captura de [DASH-001](#dash-001--exibição-e-consistência-dos-indicadores), os totais de Relatos e Pessoas aumentaram, e o total de Empresas permaneceu igual. A rosca passou a exibir relatos arquivados e as barras refletiram o aumento de relatos em Rigel Serviços Ltda.
+- **Status:** Aprovado.
+
+![Dashboard após as alterações nos cadastros](./evidences/dashboard/DASH-005-updated-dashboard.png)
+
+### DASH-006 — Consultas de listagem e ausência de N+1
+
+- **Passos executados:** abrir a aba de rede, limpar o histórico antes de navegar de outra página para o Dashboard e filtrar os GETs da API. Navegar pelas páginas do gráfico quando houver paginação e simular uma falha com nova tentativa. Distinguir eventuais requisições `OPTIONS` de preflight dos GETs.
+- **Resultado esperado:** na configuração atual é enviado um GET para cada uma das três listagens por entrada no Dashboard. A paginação não envia requisições. A nova tentativa gera somente o GET correspondente. Não há consultas de detalhe nem de envolvimentos.
+- **Resultado obtido:** O painel de rede registrou um GET bem-sucedido por listagem, com HTTP 200 em Empresas, Relatos e Pessoas. As duas entradas adicionais na captura eram requisições de preflight. A paginação não gerou consultas, e a nova tentativa repetiu apenas a consulta afetada. O Dashboard não consultou detalhes nem envolvimentos.
+- **Status:** Aprovado.
+
+![Consultas de listagem e preflights na aba Rede](./evidences/dashboard/DASH-006-dashboard-with-network.png)
+- **Configuração de desenvolvimento:** o ponto de entrada atual renderiza `App` sem `StrictMode`. Em uma configuração futura que o habilite na raiz, o React pode repetir o ciclo inicial de efeitos em desenvolvimento e gerar dois GETs por listagem. Se observado, comparar com o build de produção e registrar o ambiente e a ação que originou as chamadas.
+
 ## Testes de regressão
 
-Validação pendente. A cobertura prevista inclui a repetição dos cenários BASE-001 a BASE-003 e a comparação com os resultados da linha de base.
+Validação pendente. A cobertura prevista em Q1 inclui a repetição dos cenários BASE-001 a BASE-003 e a comparação com a linha de base. A regressão do Dashboard compreende a abertura com a mensagem de boas-vindas e o aviso de exemplo, além da repetição de DASH-001 a DASH-006.
 
 ## Verificações finais de qualidade
 
