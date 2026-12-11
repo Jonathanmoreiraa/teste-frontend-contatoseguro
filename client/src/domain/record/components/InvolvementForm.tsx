@@ -2,9 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { Alert, Button, Col, Form, Row, Select, Typography } from 'antd';
 
-import { PlusOutlined } from '@ant-design/icons';
+import { PlusOutlined, UserAddOutlined } from '@ant-design/icons';
 import { hasServiceError } from '@domain/@shared/service.helper';
 import { listPeople } from '@domain/person/api/list-people.service';
+import { CreatePersonModal } from '@domain/person/components/CreatePersonModal';
 import { maskCpfForDisplay } from '@domain/person/cpf';
 import { filterPeople } from '@domain/person/people-search';
 import type { Person } from '@domain/person/person.type';
@@ -37,6 +38,8 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
     const [role, setRole] = useState<Involvement.Type>();
     const [error, setError] = useState<{ message: string; field?: 'person' } | null>(null);
     const [isSending, setIsSending] = useState(false);
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const createPersonButton = useRef<HTMLButtonElement>(null);
     const sending = useRef(false);
     const mounted = useRef(false);
 
@@ -80,6 +83,20 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
         setAttempt(value => value + 1);
     };
 
+    const closeCreateModal = () => {
+        setIsCreateModalOpen(false);
+        createPersonButton.current?.focus();
+    };
+
+    const handleCreated = (person: Person.Model) => {
+        setPeople(current => current.status === 'ready'
+            ? { status: 'ready', items: [person, ...current.items.filter(item => item.id !== person.id)] }
+            : current);
+        setPersonId(person.id);
+        setSearch('');
+        setError(current => current?.field === 'person' ? null : current);
+    };
+
     const rolesByPerson = new Map(involvements?.map(item => [item.person_id, item.type]));
     const items = people.status === 'ready' ? people.items : [];
     const matchingIds = new Set(filterPeople(items, search).map(person => person.id));
@@ -101,7 +118,7 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
         && !rolesByPerson.has(selectedOption.value) && isInvolvementType(role);
 
     const submit = async () => {
-        if (sending.current || !canSubmit || !selectedOption || !role)
+        if (sending.current || isCreateModalOpen || !canSubmit || !selectedOption || !role)
             return;
 
         const input = { person_id: selectedOption.value, type: role };
@@ -165,7 +182,7 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
 
     const personError = error?.field === 'person' ? error.message : undefined;
 
-    return (
+    const form = (
         <Form layout="vertical" onFinish={submit} disabled={isSending} aria-label="Vincular pessoa ao relato">
             {error && !error.field && <Alert type="error" showIcon message={error.message} style={{ marginBottom: 16 }} />}
             {people.status === 'error' && (
@@ -179,7 +196,22 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
                         htmlFor="involvement-person"
                         required
                         validateStatus={personError ? 'error' : undefined}
-                        extra="Busque por nome ou pelo início do CPF. Se os finais coincidirem, use os 11 dígitos."
+                        extra={(
+                            <>
+                                <div>Busque por nome ou pelo início do CPF. Se os finais coincidirem, use os 11 dígitos.</div>
+                                <Button
+                                    ref={createPersonButton}
+                                    htmlType="button"
+                                    size="small"
+                                    icon={<UserAddOutlined />}
+                                    disabled={isSending || people.status !== 'ready'}
+                                    onClick={() => setIsCreateModalOpen(true)}
+                                    style={{ marginTop: 8 }}
+                                >
+                                    Cadastrar pessoa
+                                </Button>
+                            </>
+                        )}
                         help={personError && <span id="involvement-person-error" role="alert">{personError}</span>}
                     >
                         <Select<number | undefined, (typeof options)[number]>
@@ -238,5 +270,12 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
                 </Button>
             </Form.Item>
         </Form>
+    );
+
+    return (
+        <>
+            {form}
+            {isCreateModalOpen && <CreatePersonModal onClose={closeCreateModal} onCreated={handleCreated} />}
+        </>
     );
 }

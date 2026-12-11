@@ -257,6 +257,11 @@ Validação manual registrada nos cenários abaixo.
 | M2 · Lint · `docker compose exec frontend pnpm run lint` | Execução concluída sem erros de lint. | O comando local ficou bloqueado pela indisponibilidade de `pnpm`. | Pendente |
 | M2 · Vitest · `docker compose exec frontend pnpm test` | Suíte completa aprovada. | O comando local ficou bloqueado pela indisponibilidade de `pnpm`. | Pendente |
 | M2 · Build · `docker compose exec frontend pnpm run build` | Compilação TypeScript e geração do bundle concluídas. | O comando local ficou bloqueado pela indisponibilidade de `pnpm`. | Pendente |
+| M3 · Simulação isolada do formulário de envolvimento | Verificar a seleção e o papel após cancelar e cadastrar, a atualização das opções e a confirmação explícita do vínculo. | Com componentes e serviços simulados no Node.js, cancelar preservou os campos e acionou o retorno de foco. O cadastro confirmado atualizou a opção por ID, limpou a busca, selecionou a nova pessoa e preservou o papel, sem nova consulta. O serviço de vínculo foi chamado apenas após a submissão explícita. | Aprovado no escopo isolado |
+| M3 · Tipos · `docker compose exec frontend pnpm exec tsc --noEmit -p tsconfig.app.json` | Verificação concluída sem erros de tipos. | O aplicativo foi verificado sem diagnósticos usando resolução local alternativa das dependências. A execução com `pnpm` ficou bloqueada pela indisponibilidade do comando no ambiente Windows. | Pendente no serviço `frontend` |
+| M3 · Lint · `docker compose exec frontend pnpm run lint` | Execução concluída sem erros de lint. | O comando local ficou bloqueado pela indisponibilidade de `pnpm`. | Pendente |
+| M3 · Vitest · `docker compose exec frontend pnpm test` | Suíte completa aprovada. | O comando local ficou bloqueado pela indisponibilidade de `pnpm`. | Pendente |
+| M3 · Build · `docker compose exec frontend pnpm run build` | Compilação TypeScript e geração do bundle concluídas. | O comando local ficou bloqueado pela indisponibilidade de `pnpm`. | Pendente |
 
 ### M1-001 — Busca local e estados vazios
 
@@ -318,6 +323,32 @@ Validação manual registrada nos cenários abaixo.
 - **Resultado esperado:** após a nova consulta, o relato exibe o nome atualizado com o mesmo vínculo, papel e selo. A opção da pessoa continua desabilitada com indicação do papel no seletor. A ação e o modal seguem o padrão de Empresas e permanecem utilizáveis em largura reduzida e por teclado.
 - **Resultado obtido:** após nova consulta, o relato exibiu o nome atualizado e preservou o vínculo, o papel e o selo. A pessoa vinculada continuou desabilitada no seletor, com indicação do papel. A edição permaneceu utilizável por teclado e em largura reduzida.
 - **Status:** Aprovado.
+
+### M3-001 — Abertura, cancelamento e conflito no cadastro pelo relato
+
+- **Objetivo:** verificar a reutilização do modal de cadastro e a preservação do formulário de vínculo.
+- **Pré-condições:** relato disponível, pessoa fictícia selecionável e um CPF fictício já cadastrado.
+- **Procedimento previsto:** selecionar uma pessoa e um tipo de envolvimento. Acionar **Cadastrar pessoa** por teclado e verificar os campos vazios. Preencher o modal, cancelar e reabrir. Repetir o fechamento pelo botão do modal. Preencher com o CPF já cadastrado, confirmar e conferir a aba de rede. Repetir a navegação em janela estreita.
+- **Resultado esperado:** cancelar ou fechar descarta os campos internos, preserva a seleção e o tipo de envolvimento, restaura o foco à ação **Cadastrar pessoa** e não envia gravação. O CPF duplicado retorna HTTP `409` com indicação no campo. Os valores do modal permanecem disponíveis para correção e não há reenvio automático. A ação secundária e os campos permanecem utilizáveis em largura reduzida.
+- **Passos executados:** abrir **Cadastrar pessoa** no relato, preencher o formulário com um CPF já cadastrado e confirmar.
+- **Resultado obtido:** o modal permaneceu aberto com os campos preenchidos e exibiu **Este CPF já está cadastrado** no campo CPF.
+- **Status:** Conflito de CPF aprovado. Demais passos pendentes de confirmação.
+- **Evidências:**
+
+![Conflito de CPF no modal de cadastro aberto pelo relato](./evidences/people/M3-001-error-cpf.png)
+
+### M3-002 — Cadastro, busca e confirmação do vínculo
+
+- **Objetivo:** validar o cadastro direto, a seleção automática e a independência das gravações.
+- **Pré-condições:** relato disponível, tipo de envolvimento selecionado e CPF fictício ainda não cadastrado.
+- **Procedimento previsto:** buscar por um termo sem correspondência, acionar **Cadastrar pessoa**, preencher os campos e confirmar. Conferir o seletor, o papel, a lista de envolvidos e a aba de rede. Abrir o seletor e buscar a nova pessoa pelo nome e pelo início do CPF. Só então acionar **Vincular pessoa**. Consultar o novo registro na página Pessoas e conferir a abertura dos modais de cadastro e edição dessa página.
+- **Resultado esperado:** o POST de cadastro gera uma única opção, selecionada ao fechar o modal, com o filtro limpo e o papel preservado. A busca local encontra a pessoa e a opção apresenta a máscara parcial do CPF. O vínculo só é gravado após **Vincular pessoa**, e a opção passa a indicar o papel e fica desabilitada. O cadastro está disponível na página Pessoas, onde o modal de cadastro abre vazio e o de edição carrega os dados atuais.
+- **Passos executados:** cadastrar uma pessoa pelo relato com um tipo de envolvimento selecionado. Conferir a seleção, o tipo e a lista de envolvidos antes de acionar **Vincular pessoa**.
+- **Resultado obtido:** o cadastro foi concluído, a nova pessoa ficou selecionada e o tipo de envolvimento foi preservado. A lista de envolvidos permaneceu sem o novo vínculo antes da confirmação.
+- **Status:** Cadastro e seleção automática aprovados. Demais passos pendentes de confirmação.
+- **Evidências:**
+
+![Pessoa cadastrada e selecionada no relato antes da confirmação do vínculo](./evidences/people/M3-002-add-person-in-report-screen.png)
 
 ## Testes de regressão
 
