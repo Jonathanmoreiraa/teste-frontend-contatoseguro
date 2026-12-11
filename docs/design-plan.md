@@ -36,7 +36,7 @@ A implementação futura fica em `client/`, preserva `server/` e segue a [API ex
 | Prioridade | Conteúdo |
 | --- | --- |
 | Obrigatório pelo PRD | Cadastro e consulta de pessoas, criação e consulta de vínculos e indicação de anonimato. |
-| Melhorias complementares | Busca por nome ou CPF e cadastro pelo seletor do relato com seleção automática. Edição de pessoas após cobrir o escopo obrigatório. |
+| Melhorias complementares · Fase 3 | M1: busca por nome ou CPF e identificação de homônimos. M2: edição na página Pessoas. M3: cadastro pelo seletor do relato com seleção automática. |
 | Opcional | Indicadores por papel no detalhe, se contribuírem para a leitura após a validação dos fluxos principais. |
 | Fora do escopo | Exclusão de pessoas, remoção ou troca de papel de vínculos, selo de anonimato na listagem geral, fluxo completo de investigação, autenticação e controle de acesso, notificações externas e aplicativo móvel. |
 
@@ -51,6 +51,8 @@ Empresas e Relatos separam páginas, componentes de formulário, tipos e serviç
 ### 6.1. Telas e navegação
 
 **Pessoas** entra no menu principal. A tela lista pessoas, permite consultar os dados de contato e abre o formulário de cadastro. A busca local por nome ou CPF ajuda a localizar cadastros.
+
+A ação de edição fica na tabela de Pessoas e abre um modal com os quatro campos atuais do cadastro. Após confirmar o PUT, a listagem usa a pessoa retornada pela API. A edição preserva o identificador e os vínculos existentes.
 
 **Relatos** mantém a listagem e oferece a ação de abrir o caso. O detalhe em `/records/:id` pode ser acessado diretamente e oferece retorno à lista. O cabeçalho apresenta o contexto do relato e o selo **Anônimo** ou **Identificado**. A seção **Envolvidos** apresenta a lista com nome e papel. Logo abaixo, a seção **Vincular pessoa** apresenta os campos **Pessoa** e **Tipo de envolvimento** e a ação de confirmação.
 
@@ -73,7 +75,7 @@ No seletor, pessoas já vinculadas ao relato ficam visíveis e desabilitadas, co
 | Consultar o relato | `GET /records/{id}`. A resposta contém `data.record`. |
 | Consultar envolvidos e anonimato | `GET /records/{record_id}/involvements`. A resposta contém `data.involvements` e `data.is_anonymous`. Pode ser chamada em paralelo com a consulta do relato. |
 | Criar vínculo | `POST /records/{record_id}/involvements` com `person_id` e `type`. Após sucesso, consultar novamente os envolvidos para atualizar a lista e o selo. |
-| Editar pessoa, se incluído | `PUT /people/{id}` com os quatro campos do cadastro. Atualizar os dados exibidos após sucesso. |
+| Editar pessoa | `PUT /people/{id}` com os quatro campos do cadastro, CPF completo como string de 11 dígitos e data em `YYYY-MM-DD`. Atualizar a lista com `data.person` após sucesso. |
 
 O controlador de `GET /people` não lê filtros nem parâmetros de paginação e o serviço retorna a coleção inteira com `Person::all()`. A busca por nome ou CPF é local. A paginação visual, se usada, limita as linhas exibidas, mas a transferência e o processamento no navegador ainda crescem com o cadastro. Busca e paginação no servidor dependem de uma evolução futura do contrato.
 
@@ -81,7 +83,7 @@ O controlador de `GET /people` não lê filtros nem parâmetros de paginação e
 
 Validar preenchimento, formato de CPF e e-mail, data válida, seleção de pessoa e papel permitido. A API é a autoridade para unicidade. Tratar separadamente o `409` de CPF e de vínculo duplicado. Para `404` de relato, informar que o caso não está disponível e oferecer retorno. Se a pessoa selecionada deixou de existir, informar a falha e permitir atualizar as opções. Erros de validação ou de rede preservam o formulário.
 
-No cadastro, o campo de CPF descarta caracteres não numéricos na digitação ou colagem, aplica a máscara `000.000.000-00` e limita a entrada a 11 dígitos. O envio exige 11 dígitos e preserva zeros à esquerda. A normalização usada no envio e prevista para a busca por CPF completo aceita 11 dígitos ou a máscara usual após remover espaços das extremidades. A API verifica formato e unicidade, sem exigir dígitos verificadores.
+No cadastro, o campo de CPF descarta caracteres não numéricos na digitação ou colagem, aplica a máscara `000.000.000-00` e limita a entrada a 11 dígitos. O envio exige 11 dígitos e preserva zeros à esquerda. A busca compara os dígitos iniciais informados com o CPF normalizado, com ou sem máscara. Com 11 dígitos, a correspondência é exata. A API verifica formato e unicidade, sem exigir dígitos verificadores.
 
 Exibir carregamento e impedir envios repetidos enquanto cada operação estiver pendente. Distinguir lista vazia, busca sem resultados e erro de consulta. Sem uma resposta de envolvidos, a classificação fica indisponível. Se o vínculo for salvo mas a atualização falhar, informar o sucesso do vínculo e oferecer nova consulta, evitando repetir o cadastro.
 
@@ -95,7 +97,7 @@ Usar rótulos visíveis, mensagens associadas aos campos e selo com texto. Mante
 
 ### 6.7. Privacidade e exposição de dados pessoais
 
-Na lista de envolvidos, mostrar nome e papel. No seletor, mostrar o nome e, para homônimos, os quatro últimos dígitos do CPF. Se o sufixo coincidir ou for insuficiente para confirmar a identidade, orientar a busca exata pelo CPF completo, com ou sem máscara. O CPF digitado filtra as opções localmente, e o resultado mantém a exibição parcial. Os demais dados ficam disponíveis no contexto do cadastro de Pessoas.
+Na lista de envolvidos, mostrar nome e papel. Em todas as opções do seletor, priorizar o nome e exibir o CPF como informação secundária, com a máscara `***.***.*00-00` e apenas os quatro últimos dígitos visíveis. Se o sufixo coincidir ou for insuficiente para confirmar a identidade, buscar pelos 11 dígitos, com ou sem máscara. O CPF digitado filtra as opções localmente. Os demais dados ficam disponíveis no contexto do cadastro de Pessoas.
 
 Essa escolha reduz a exposição visual. Como a API envia os campos completos ao navegador, ela não restringe o acesso aos dados da resposta. Usar dados fictícios nas evidências de validação.
 
@@ -124,7 +126,7 @@ Essa escolha reduz a exposição visual. Como a API envia os campos completos ao
 | Risco | Probabilidade | Impacto | Mitigação |
 | --- | --- | --- | --- |
 | CPF ou vínculo já cadastrado, inclusive por outra sessão | Média | Médio | Desabilitar no seletor os vínculos conhecidos e tratar o `409` da API preservando a entrada. |
-| Vínculo com a pessoa errada por homonímia | Média | Alto | Mostrar o sufixo do CPF para homônimos e permitir busca exata pelo CPF completo. |
+| Vínculo com a pessoa errada por homonímia | Média | Alto | Mostrar o CPF parcialmente mascarado no seletor e permitir busca exata quando os sufixos coincidirem. |
 | Exposição visual desnecessária de dados pessoais | Média | Alto | Limitar os campos exibidos por contexto e usar dados fictícios nas evidências. |
 | Aumento do tempo de carregamento e busca conforme o cadastro cresce | Média com crescimento | Médio | Observar o comportamento com volume representativo e registrar a limitação da consulta integral. |
 | Cadastro da pessoa funciona e vínculo falha depois | Média | Médio | Exibir os resultados separadamente e manter a pessoa selecionada para nova tentativa de vínculo. |
@@ -138,9 +140,9 @@ As probabilidades são estimativas de design. O risco de exclusão deriva da com
 
 Na validação manual futura, cobrir cadastro e consulta de pessoa, CPF duplicado, dados obrigatórios ausentes, criação e consulta de vínculo, duplicata no mesmo relato e reutilização em outro relato com papel diferente. Conferir o anonimato em três condições: lista vazia, apenas papéis diferentes de Relatante e inclusão do primeiro Relatante.
 
-Para o atalho de cadastro, verificar cancelamento, erro de CPF, seleção automática após sucesso, preservação do papel, confirmação explícita e recuperação de falha no vínculo. Verificar também acesso direto a um relato inexistente, falha ao carregar ou atualizar a lista, navegação por teclado e uso em largura reduzida. Se a edição entrar, validar correção de dados e conflito de CPF.
+Para o atalho de cadastro, verificar cancelamento, erro de CPF, seleção automática após sucesso, preservação do papel, confirmação explícita e recuperação de falha no vínculo. Verificar também acesso direto a um relato inexistente, falha ao carregar ou atualizar a lista, navegação por teclado e uso em largura reduzida. Na edição, validar campos obrigatórios, cancelamento, persistência após recarregar, CPF original aceito e conflito de CPF de outra pessoa. Consultar novamente o relato e conferir os dados atualizados e a preservação dos vínculos.
 
-Conferir CPF com e sem máscara, zero à esquerda, entrada inválida e duplicidade após normalização. Verificar homônimos com sufixos distintos e iguais, busca exata pelo CPF completo sem exibi-lo no resultado e ausência de campos desnecessários no seletor e na lista de envolvidos. Conferir se uma pessoa já vinculada aparece desabilitada com o papel legível e se um `409` por dados desatualizados preserva os campos e permite atualizar a lista. Com volume fictício representativo, observar o carregamento do cadastro e a resposta da busca local.
+Conferir CPF com e sem máscara, zero à esquerda, entrada inválida e duplicidade após normalização. Verificar homônimos com sufixos distintos e iguais, busca pelo CPF sem exibi-lo no resultado e ausência de campos desnecessários no seletor e na lista de envolvidos. Conferir se uma pessoa já vinculada aparece desabilitada com o papel legível e se um `409` por dados desatualizados preserva os campos e permite atualizar a lista. Com volume fictício representativo, observar o carregamento do cadastro e a resposta da busca local.
 
 Registrar cada cenário executado em Markdown com o que foi testado, passos, resultado esperado e resultado obtido. Capturas e gravações são opcionais, com evidência visual por épico recomendada pelo README. Preencher o formulário obrigatório no encerramento do teste técnico. Esta estratégia descreve validações futuras.
 
@@ -148,4 +150,4 @@ Registrar cada cenário executado em Markdown com o que foi testado, passos, res
 
 - A adequação foi avaliada por leitura do PRD, README, API e código local. O comportamento em execução será confirmado na validação manual.
 - O PRD deixa aberta a posição do indicador de anonimato. A decisão aprovada coloca o indicador no detalhe do relato.
-- Edição de pessoas e indicadores por papel permanecem condicionados à cobertura dos requisitos obrigatórios.
+- A edição de pessoas está aprovada para a Fase 3. Indicadores por papel permanecem opcionais na Fase 4.

@@ -12,7 +12,7 @@ Entregar ao membro de comitê o cadastro global de pessoas, a consulta e criaç�
 
 ## 3. Estratégia de implementação
 
-Registrar a linha de base em P0 antes de implementar. Entregar Pessoas primeiro, incluindo a integração inicial necessária. O detalhe de Relatos usa esse cadastro para criar vínculos. A busca e o cadastro pelo seletor entram quando os dois fluxos obrigatórios estiverem funcionando. Edição e indicadores têm uma condição adicional de avanço após a validação do núcleo. As verificações são incrementais e culminam na revisão integrada e nas evidências.
+Registrar a linha de base em P0 antes de implementar. Entregar Pessoas primeiro, incluindo a integração inicial necessária. O detalhe de Relatos usa esse cadastro para criar vínculos. Após validar os fluxos obrigatórios, executar busca, edição de pessoas e cadastro pelo seletor na Fase 3. Indicadores por papel permanecem condicionais na Fase 4. As verificações são incrementais e culminam na revisão integrada e nas evidências.
 
 Manter estado local às telas, serviços tipados por domínio e formulários do Ant Design. Aproveitar `findRecord` existente. Manter operações de consulta, cadastro e vínculo independentes, com nova tentativa dirigida à operação que falhou.
 
@@ -91,22 +91,36 @@ Os itens marcados em E1 e E2 indicam implementação concluída. [ENV-001 a ENV-
 
 ### Fase 3 — Melhorias aprovadas
 
+Executar M1, M2 e M3 nessa ordem. Cada melhoria reúne código, testes e evidências próprios e depende de validação manual, revisão de código, atualização da documentação e aprovação explícita antes de avançar.
+
 #### M1. Busca local e identificação de homônimos
 
 **Objetivo e cobertura:** encontrar a pessoa certa com exposição mínima. **Dependências:** P2 e E2.
 
-**Criar:** `client/src/domain/person/people-search.ts` e `people-search.test.ts` no mesmo diretório. **Alterar:** `client/src/pages/People.page.tsx` e `client/src/domain/record/components/InvolvementForm.tsx`.
+**Criar:** `client/src/domain/person/people-search.ts` e `people-search.test.ts` no mesmo diretório. **Alterar:** `client/src/pages/People.page.tsx`, `client/src/domain/record/components/InvolvementForm.tsx` e `client/src/domain/@shared/Table.tsx` para aceitar a mensagem de estado vazio da página.
 
-- [ ] Escrever primeiro os testes Vitest para nome, CPF exato com e sem máscara, ausência de resultado e homônimos com sufixos distintos ou iguais. Executar `pnpm test` e confirmar a falha esperada dos novos casos.
-- [ ] Filtrar a coleção local por nome ou CPF completo usando P1 para normalização. Distinguir busca sem resultados de cadastro vazio. Não enviar o termo de pesquisa à API nem registrá-lo em logs.
-- [ ] No seletor, identificar homônimos a partir da coleção antes da filtragem. Mostrar nome e quatro últimos dígitos apenas quando necessários para distinguir nomes iguais. Orientar busca exata pelo CPF completo quando houver colisão de sufixo ou dúvida. O resultado segue com exibição parcial.
+- [ ] Escrever primeiro os testes Vitest para nome, prefixo de CPF, CPF exato com e sem máscara, ausência de resultado e homônimos com sufixos distintos ou iguais. Executar `pnpm test` e confirmar a falha esperada dos novos casos.
+- [x] Filtrar a coleção local por nome ou pelos dígitos iniciais do CPF usando P1 para normalização dos cadastros. Com 11 dígitos, a correspondência é exata. Distinguir busca sem resultados de cadastro vazio. Não enviar o termo de pesquisa à API nem registrá-lo em logs.
+- [x] No seletor, mostrar o nome e o CPF parcialmente mascarado em todas as opções. Manter visíveis apenas os quatro últimos dígitos e orientar a busca exata pelo CPF quando houver colisão de sufixo ou dúvida.
 - [ ] Executar novamente a suíte após implementar a busca e a identificação de homônimos. Paginação visual, se usada, opera sobre a coleção já recebida.
 
-**Aceitação e verificação:** `pnpm test` passa. No navegador, um CPF completo identifica a opção correta mesmo com sufixo igual. Conferir que o CPF completo não aparece no resultado do seletor.
+**Aceitação e verificação:** `pnpm test` passa. No navegador, os 11 dígitos identificam a opção correta mesmo com sufixo igual. Conferir a máscara parcial em todas as opções, inclusive para nomes únicos.
 
-#### M2. Cadastro de pessoa pelo relato
+#### M2. Edição de pessoas
 
-**Objetivo e cobertura:** cadastrar uma pessoa sem perder o contexto e sem criar vínculo automaticamente. **Dependências:** P2 e E2. Integrar após M1 para conferir o fluxo a partir de uma busca sem resultados.
+**Objetivo e cobertura:** corrigir o cadastro global exclusivamente na página Pessoas. **Dependências:** P2 para formulário e listagem, E2 para validar a preservação dos vínculos e aprovação de M1 para iniciar.
+
+**Criar:** serviço tipado para `PUT /people/{id}`. **Alterar:** página Pessoas e formulário de P2 para compartilhar campos e validações.
+
+- [ ] Adicionar a ação com `EditOutlined` na tabela e abrir um modal com os dados atuais.
+- [ ] Validar e enviar os quatro campos conforme a API. Proteger contra submissões simultâneas e tratar o `409` de CPF no campo. Preservar os campos após falha e descartar alterações ao cancelar. Uma nova tentativa de gravação exige ação explícita.
+- [ ] Atualizar a lista com a pessoa retornada pela API, apresentar sucesso e fechar o modal.
+
+**Aceitação e verificação:** editar os quatro campos, recarregar a listagem e verificar os dados. Validar CPF original aceito, CPF de outra pessoa rejeitado, cancelamento e campos obrigatórios. Consultar o relato novamente e verificar os dados da pessoa, o vínculo, o papel e o selo. Executar os comandos da seção 5.
+
+#### M3. Cadastro de pessoa pelo relato
+
+**Objetivo e cobertura:** cadastrar uma pessoa sem perder o contexto e sem criar vínculo automaticamente. **Dependências:** P2, E2 e M1 para integrar o fluxo de busca. Iniciar após aprovação de M2.
 
 **Alterar:** `client/src/pages/RecordDetails.page.tsx` e `client/src/domain/record/components/InvolvementForm.tsx`. **Reutilizar:** `client/src/domain/person/components/CreatePersonModal.tsx` de P2.
 
@@ -120,7 +134,7 @@ Os itens marcados em E1 e E2 indicam implementação concluída. [ENV-001 a ENV-
 
 #### Q1. Revisão integrada do núcleo
 
-**Objetivo e cobertura:** validar as cinco histórias e preservar os fluxos existentes. **Dependências:** P2 e E2 para o núcleo, M1 e M2 para os cenários complementares.
+**Objetivo e cobertura:** validar as cinco histórias e preservar os fluxos existentes. **Dependências:** P2 e E2 para o núcleo, M1 a M3 para os cenários complementares.
 
 **Arquivos:** revisar os arquivos das fases anteriores e os fluxos existentes em `client/src/pages/Dashboard.page.tsx`, `Companies.page.tsx` e `Records.page.tsx`. Sem novos arquivos previstos nesta tarefa.
 
@@ -128,17 +142,6 @@ Os itens marcados em E1 e E2 indicam implementação concluída. [ENV-001 a ENV-
 - [ ] Conferir teclado, foco, rótulos, mensagens, largura reduzida, ausência de dados pessoais em logs e evidências e comportamento com volume fictício representativo. Examinar requisições para confirmar que a lista de relatos não consulta envolvidos por linha.
 
 **Aceitação e verificação:** resultados registrados por cenário, sem falhas bloqueantes no núcleo. Regressões de navegação, contrato, privacidade ou fluxos existentes impedem a conclusão.
-
-#### C1. Edição de pessoas · condicionada
-
-**Objetivo:** permitir correção dos dados globais. **Dependências:** núcleo obrigatório concluído e validado em Q1 e decisão de incluir a melhoria.
-
-**Criar:** `client/src/domain/person/api/update-person.service.ts`. **Alterar:** `client/src/pages/People.page.tsx` e o formulário de P2, extraindo campos compartilhados caso a edição use modal separado.
-
-- [ ] Usar `PUT /people/{id}` com os mesmos quatro campos, normalização e validações. Atualizar a lista pela pessoa retornada, preservando os valores em falhas.
-- [ ] Se o PUT ficar sem resposta conclusiva, consultar `GET /people/{id}` e comparar os campos enviados. Se coincidirem, informar que os dados estão atualizados. Se divergirem, mostrar a diferença para conferência antes de permitir nova tentativa explícita. Se a consulta falhar, oferecer apenas nova consulta.
-
-**Aceitação e verificação:** editar um cadastro e conferir o resultado após recarregar. CPF do próprio registro é aceito e CPF de outro cadastro recebe tratamento de `409`. Repetir as verificações de qualidade aplicáveis.
 
 #### C2. Indicadores por papel · opcional
 
@@ -175,7 +178,7 @@ Para reproduzir um conflito, carregar o detalhe em duas sessões, selecionar a m
 
 Em particular, validar navegação entre IDs com respostas fora de ordem, cadastro com CPF iniciado por zero, homônimos com sufixo igual, vínculo concorrente e falha de atualização depois de uma gravação confirmada. Esses casos tratam riscos específicos sem depender de uma nova infraestrutura de testes de interface.
 
-No cadastro de Pessoas, simular uma falha de requisição e confirmar que os campos são preservados enquanto o modal estiver aberto, o reenvio exige ação explícita e a reabertura após fechar ou cancelar apresenta campos vazios. No vínculo de Envolvimento, simular POST sem confirmação, conferir que pessoa e papel permanecem selecionados e verificar que uma nova tentativa exige ação explícita. Se a nova tentativa retornar `409`, seguir o tratamento de conflito. A reconsulta após POST confirmado ou conflito repete apenas o GET. Se a edição opcional de Pessoas for incluída, validar separadamente a recuperação por consulta prevista em C1.
+No cadastro de Pessoas, simular uma falha de requisição e confirmar que os campos são preservados enquanto o modal estiver aberto, o reenvio exige ação explícita e a reabertura após fechar ou cancelar apresenta campos vazios. No vínculo de Envolvimento, simular POST sem confirmação, conferir que pessoa e papel permanecem selecionados e verificar que uma nova tentativa exige ação explícita. Se a nova tentativa retornar `409`, seguir o tratamento de conflito. A reconsulta após POST confirmado ou conflito repete apenas o GET. Na edição de Pessoas, verificar a preservação dos valores após falha e a nova tentativa explícita.
 
 ## 6. Rastreabilidade
 
@@ -187,7 +190,7 @@ No cadastro de Pessoas, simular uma falha de requisição e confirmar que os cam
 | Envolvimento 2 · Consultar | E1, E2, Q1 | A página apresenta nome e papel e distingue lista vazia de erro. |
 | Envolvimento 3 · Ver anonimato | E1, E2, Q1 | O selo mostra a classificação da API para lista vazia, apenas outros papéis e inclusão do primeiro Relatante. |
 
-M1 e M2 cobrem as melhorias de busca, privacidade e cadastro no detalhe. C1 e C2 são condicionais. Q2 consolida as evidências da entrega.
+M1 cobre busca e privacidade, M2 cobre edição e M3 cobre cadastro no detalhe. C2 permanece opcional. Q2 consolida as evidências da entrega.
 
 ## 7. Checkpoints
 
@@ -196,7 +199,9 @@ M1 e M2 cobrem as melhorias de busca, privacidade e cadastro no detalhe. C1 e C2
 | P0 | Estado inicial e verificações disponíveis registrados, com pendências explicitadas. | Falha ou limitação que impeça validar um requisito ou distinguir uma regressão. |
 | P1–P2 | Tipos e testes aplicáveis passam. Cadastro e consulta funcionam, incluindo conflito de CPF, nova tentativa manual após falha e limpeza do formulário ao fechar. | Payload incorreto, perda de zeros à esquerda, perda de campos durante uma falha com o modal aberto ou reaproveitamento indevido de campos ao reabrir. |
 | E1–E2 | Detalhe, papéis, vínculo, disponibilidade do formulário, atualização após sucesso e anonimato estão verificados. | Envio com dados indisponíveis, vínculo repetido pela interface, selo inferido, resposta de outro relato ou reenvio automático após falha. |
-| M1–M2 | Busca e modal funcionam com os estados do vínculo preservados. | Exposição de CPF completo no resultado, perda de estado ou vínculo criado sem confirmação. |
+| M1 | Busca local e CPF parcialmente mascarado em todas as opções, inclusive para sufixos iguais. | Exposição do CPF completo nas opções, requisição por termo ou opção vinculada habilitada. |
+| M2 | Edição e persistência verificadas, com os vínculos preservados. | Perda de vínculo, conflito sem feedback ou dados divergentes após reconsulta. |
+| M3 | Cadastro pelo relato verificado, com seleção automática e papel preservado. | Perda de estado, CPF duplicado sem feedback ou vínculo criado sem confirmação. |
 | Q1–Q2 | Qualidade, integração, regressões, cenários manuais e evidências concluídos. | Falha nos requisitos obrigatórios, regressão identificada ou falta de evidência. |
 
 ## 8. Critérios de conclusão

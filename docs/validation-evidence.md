@@ -243,7 +243,43 @@ Validação manual registrada nos cenários abaixo.
 
 ## Funcionalidades complementares
 
-Validação pendente.
+### Verificações automatizadas da Fase 3
+
+| Verificação | Resultado esperado | Resultado obtido | Status |
+| --- | --- | --- | --- |
+| M1 · Testes de busca no Node.js | Validar busca por nome e CPF, busca sem resultados e máscara parcial do seletor. | Os 14 casos de `people-search.test.ts` passaram com `node:test`, incluindo prefixo compartilhado, zero à esquerda, máscara para nomes únicos e busca exata com sufixos iguais. | Aprovado |
+| M1 · Tipos · `docker compose exec frontend pnpm exec tsc --noEmit -p tsconfig.app.json` | Verificação concluída sem erros de tipos. | O TypeScript verificou o aplicativo com a máscara parcial nas opções e concluiu sem diagnósticos, usando resolução local alternativa das dependências. | Reexecução pendente no serviço `frontend` |
+| M1 · Vitest · `docker compose exec frontend pnpm test` | Suíte completa aprovada. | A execução anterior à busca progressiva aprovou 49 testes em 7 arquivos. | Reexecução pendente |
+| M1 · Lint · `docker compose exec frontend pnpm run lint` | Execução concluída sem erros de lint. | A saída da execução anterior com `--fix` apresenta o comando do ESLint sem diagnósticos no trecho registrado. | Reexecução pendente |
+| M1 · Build · `docker compose exec frontend pnpm run build` | Compilação TypeScript e geração do bundle concluídas. | Execução pendente no serviço `frontend`. | Pendente |
+
+### M1-001 — Busca local e estados vazios
+
+- **Objetivo:** validar a busca local na página Pessoas e no seletor do relato.
+- **Pré-condições:** ambiente local disponível e pessoas fictícias cadastradas, incluindo uma com CPF iniciado por zero. Para conferir o estado sem cadastros, usar uma base de teste vazia.
+- **Passos executados:** na página Pessoas e no seletor do relato, buscar por parte do nome e digitar progressivamente o CPF, com e sem máscara, até completar os 11 dígitos. Repetir com dois cadastros que compartilham um prefixo. Testar um termo sem correspondência, limpar o filtro e consultar uma base vazia. Conferir a aba de rede após as consultas iniciais.
+- **Resultado esperado:** a lista é filtrada a cada dígito e preserva o zero à esquerda. Cadastros com o mesmo prefixo permanecem visíveis até a digitação distingui-los. Com 11 dígitos a correspondência é exata. Nenhuma digitação dispara requisições. Limpar o filtro restaura a lista.
+- **Resultado obtido:** as duas telas retornaram as correspondências por nome e filtraram por CPF a cada dígito, preservando o zero à esquerda. Os cadastros com prefixo comum permaneceram visíveis até a digitação distinguir os números. A consulta com os 11 dígitos retornou a pessoa correspondente. As telas distinguiram cadastro vazio de busca sem correspondência. A lista foi restaurada ao limpar o filtro e a digitação não gerou requisições.
+- **Status:** Aprovado.
+- **Evidências:**
+
+![Busca por nome na página Pessoas](./evidences/people/M1-001-01-search-person-by-name.png)
+
+![Busca por CPF na página Pessoas](./evidences/people/M1-001-02-search-person-by-doc.png)
+
+### M1-002 — Homônimos, privacidade e navegação
+
+- **Objetivo:** verificar a identificação de homônimos, a exibição parcial do CPF e a usabilidade do seletor.
+- **Pré-condições:** três pessoas fictícias com o mesmo nome, duas com os mesmos quatro dígitos finais e outra com final distinto. Incluir uma pessoa de nome único e vincular uma das pessoas ao relato.
+- **Passos executados:** abrir o seletor sem filtro, buscar pelo nome e pesquisar os 11 dígitos do CPF de cada homônimo com sufixo igual. Conferir a opção já vinculada e repetir a navegação por teclado e em janela estreita.
+- **Resultado esperado:** todas as opções exibem o nome como informação principal e a máscara `***.***.*00-00` com os quatro últimos dígitos visíveis. A busca exata retorna a opção correspondente mesmo com sufixo igual. A pessoa vinculada permanece desabilitada com indicação do papel. Os controles permanecem operáveis por teclado e em largura reduzida.
+- **Resultado obtido:** o seletor exibiu o nome e o CPF parcialmente mascarado nas opções, inclusive para pessoas de nome único. A busca pelos 11 dígitos retornou a pessoa correspondente entre homônimos com sufixo igual. A opção já vinculada permaneceu desabilitada e com o papel visível. O seletor permaneceu operável por teclado e em largura reduzida.
+- **Status:** Aprovado.
+- **Evidências:**
+
+![Busca por nome no seletor do relato com CPF parcialmente mascarado](./evidences/people/M1-002-01-search-person-by-name.png)
+
+![Busca por CPF no seletor do relato com documento parcialmente mascarado na opção](./evidences/people/M1-002-02-search-person-by-doc.png)
 
 ## Testes de regressão
 
