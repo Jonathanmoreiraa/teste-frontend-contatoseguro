@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 
-import { Alert, Button, Flex, type TableColumnsType, Typography } from 'antd';
+import { Alert, Button, Empty, Flex, Input, type TableColumnsType, Typography } from 'antd';
 
 import { hasServiceError } from '@domain/@shared/service.helper';
 import { Table } from '@domain/@shared/Table';
 import { listPeople } from '@domain/person/api/list-people.service';
 import { CreatePersonModal } from '@domain/person/components/CreatePersonModal';
+import { filterPeople } from '@domain/person/people-search';
 import type { Person } from '@domain/person/person.type';
 import dayjs from 'dayjs';
 
@@ -24,6 +25,7 @@ type ListState = 'loading' | 'ready' | 'error';
 
 export function People() {
     const [people, setPeople] = useState<Person.Model[]>([]);
+    const [search, setSearch] = useState('');
     const [listState, setListState] = useState<ListState>('loading');
     const [attempt, setAttempt] = useState(0);
     const [tableVersion, setTableVersion] = useState(0);
@@ -56,8 +58,17 @@ export function People() {
 
     const handleCreated = (person: Person.Model) => {
         setPeople(current => [person, ...current.filter(item => item.id !== person.id)]);
+        setSearch('');
         setTableVersion(version => version + 1);
     };
+
+    const filteredPeople = filterPeople(people, search);
+    const emptyText = (
+        <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description={people.length === 0 ? 'Nenhuma pessoa cadastrada.' : 'Nenhuma pessoa encontrada.'}
+        />
+    );
 
     return (
         <main>
@@ -79,7 +90,23 @@ export function People() {
 
             {(listState !== 'error' || people.length > 0) && (
                 <section aria-label="Lista de pessoas" aria-busy={listState === 'loading'}>
-                    <Table key={tableVersion} columns={COLUMNS} dataSource={people} loading={listState === 'loading'} scroll={{ x: 'max-content' }} />
+                    <Input
+                        aria-label="Buscar por nome ou início do CPF"
+                        placeholder="Buscar por nome ou início do CPF"
+                        allowClear
+                        value={search}
+                        onChange={event => setSearch(event.target.value)}
+                        disabled={listState === 'loading'}
+                        style={{ maxWidth: 360, marginBottom: 16 }}
+                    />
+                    <Table
+                        key={tableVersion}
+                        columns={COLUMNS}
+                        dataSource={filteredPeople}
+                        loading={listState === 'loading'}
+                        scroll={{ x: 'max-content' }}
+                        locale={{ emptyText }}
+                    />
                 </section>
             )}
 

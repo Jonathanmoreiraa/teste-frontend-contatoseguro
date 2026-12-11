@@ -17,7 +17,7 @@ export function Table<RecordType extends { id: number }>(props: Props<RecordType
             rootClassName="table-horizontal-scroll"
             pagination={{ defaultPageSize: 5, hideOnSinglePage: true }}
             /** @see https://github.com/ant-design/ant-design/issues/7690#issuecomment-558846552 */
-            locale={{ emptyText }}
+            locale={{ emptyText, ...props.locale }}
         />
     );
 }

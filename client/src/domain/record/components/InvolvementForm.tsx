@@ -1,10 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { Alert, Button, Col, Form, Row, Select } from 'antd';
+import { Alert, Button, Col, Form, Row, Select, Typography } from 'antd';
 
 import { PlusOutlined } from '@ant-design/icons';
 import { hasServiceError } from '@domain/@shared/service.helper';
 import { listPeople } from '@domain/person/api/list-people.service';
+import { maskCpfForDisplay } from '@domain/person/cpf';
+import { filterPeople } from '@domain/person/people-search';
+import type { Person } from '@domain/person/person.type';
 
 import { createInvolvement } from '../api/create-involvement.service';
 import { type Involvement, INVOLVEMENT_LABELS, isInvolvementType } from '../involvement.type';
@@ -21,13 +24,14 @@ type Props = {
 
 type PeopleState =
     | { status: 'loading' | 'error' }
-    | { status: 'ready'; options: Array<{ value: number; label: string }> };
+    | { status: 'ready'; items: Person.Model[] };
 
 const ROLE_OPTIONS = Object.entries(INVOLVEMENT_LABELS).map(([value, label]) => ({ value, label }));
 const SAVE_ERROR = 'Não foi possível confirmar o vínculo. Confira os dados e tente novamente.';
 
 export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, onConflict, onRecordUnavailable, onRefreshInvolvements }: Props) {
     const [people, setPeople] = useState<PeopleState>({ status: 'loading' });
+    const [search, setSearch] = useState('');
     const [attempt, setAttempt] = useState(0);
     const [personId, setPersonId] = useState<number>();
     const [role, setRole] = useState<Involvement.Type>();
@@ -52,14 +56,15 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
 
                 if (!response || typeof response !== 'object' || hasServiceError(response)
                     || response.statusCode !== 200 || !Array.isArray(response.data?.people)
-                    || !response.data.people.every(person => person && Number.isSafeInteger(person.id) && typeof person.name === 'string')) {
+                    || !response.data.people.every(person => person && Number.isSafeInteger(person.id)
+                        && typeof person.name === 'string' && typeof person.cpf === 'string')) {
                     setPeople({ status: 'error' });
                     return;
                 }
 
-                const options = response.data.people.map(({ id, name }) => ({ value: id, label: name }));
-                setPeople({ status: 'ready', options });
-                setPersonId(current => options.some(option => option.value === current) ? current : undefined);
+                const items = response.data.people;
+                setPeople({ status: 'ready', items });
+                setPersonId(current => items.some(person => person.id === current) ? current : undefined);
             } catch {
                 if (active)
                     setPeople({ status: 'error' });
@@ -76,12 +81,21 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
     };
 
     const rolesByPerson = new Map(involvements?.map(item => [item.person_id, item.type]));
-    const options = people.status === 'ready' ? people.options.map(option => {
-        const currentRole = rolesByPerson.get(option.value);
-        return currentRole
-            ? { ...option, label: `${option.label} - Já vinculada como ${INVOLVEMENT_LABELS[currentRole]}`, disabled: true }
-            : option;
-    }) : [];
+    const items = people.status === 'ready' ? people.items : [];
+    const matchingIds = new Set(filterPeople(items, search).map(person => person.id));
+    const options = items.map(({ id, name, cpf }) => {
+        const maskedCpf = maskCpfForDisplay(cpf);
+        const currentRole = rolesByPerson.get(id);
+        const roleText = currentRole ? `Já vinculada como ${INVOLVEMENT_LABELS[currentRole]}` : null;
+        return {
+            value: id,
+            label: name + (maskedCpf ? ` (${maskedCpf})` : '') + (roleText ? ` - ${roleText}` : ''),
+            name,
+            maskedCpf,
+            roleText,
+            disabled: currentRole !== undefined,
+        };
+    });
     const selectedOption = options.find(option => option.value === personId);
     const canSubmit = involvements !== undefined && selectedOption !== undefined
         && !rolesByPerson.has(selectedOption.value) && isInvolvementType(role);
@@ -165,14 +179,23 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
                         htmlFor="involvement-person"
                         required
                         validateStatus={personError ? 'error' : undefined}
+                        extra="Busque por nome ou pelo início do CPF. Se os finais coincidirem, use os 11 dígitos."
                         help={personError && <span id="involvement-person-error" role="alert">{personError}</span>}
                     >
-                        <Select<number | undefined>
+                        <Select<number | undefined, (typeof options)[number]>
                             id="involvement-person"
                             aria-required="true"
                             aria-invalid={personError ? true : undefined}
                             aria-describedby={personError ? 'involvement-person-error' : undefined}
                             allowClear
+                            showSearch
+                            searchValue={search}
+                            onSearch={setSearch}
+                            onDropdownVisibleChange={open => {
+                                if (!open)
+                                    setSearch('');
+                            }}
+                            filterOption={(_, option) => option !== undefined && matchingIds.has(option.value)}
                             value={personId}
                             onChange={value => {
                                 setPersonId(value);
@@ -180,11 +203,18 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
                                     setError(null);
                             }}
                             options={options}
+                            optionRender={({ data }) => (
+                                <>
+                                    {data.name}
+                                    {data.maskedCpf && <Typography.Text type="secondary"> ({data.maskedCpf})</Typography.Text>}
+                                    {data.roleText && ` - ${data.roleText}`}
+                                </>
+                            )}
                             popupClassName="involvement-person-options"
                             loading={people.status === 'loading'}
                             disabled={isSending || people.status !== 'ready'}
                             placeholder="Selecione uma pessoa"
-                            notFoundContent="Nenhuma pessoa cadastrada."
+                            notFoundContent={items.length === 0 ? 'Nenhuma pessoa cadastrada.' : 'Nenhuma pessoa encontrada.'}
                         />
                     </Form.Item>
                 </Col>

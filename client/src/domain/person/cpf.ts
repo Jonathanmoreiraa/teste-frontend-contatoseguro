@@ -23,3 +23,8 @@ export function normalizeCpf(value: string): string | null {
 
     return null;
 }
+
+export function maskCpfForDisplay(value: string): string | null {
+    const cpf = normalizeCpf(value);
+    return cpf ? `***.***.*${cpf.slice(-4, -2)}-${cpf.slice(-2)}` : null;
+}
