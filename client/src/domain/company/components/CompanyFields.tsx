@@ -25,9 +25,10 @@ export function CompanyFields() {
                 rules={[
                     { required: true, message: 'Por favor, digite um CNPJ.' },
                     { len: 14, message: 'O CNPJ deve ter 14 dígitos.' },
+                    { pattern: /^\d+$/, message: 'O CNPJ deve conter apenas números.' },
                 ]}
             >
-                <Input placeholder="Somente números, sem pontuação" maxLength={14} />
+                <Input inputMode="numeric" placeholder="Somente números, sem pontuação" maxLength={14} />
             </Form.Item>
 
             <Form.Item<Values>

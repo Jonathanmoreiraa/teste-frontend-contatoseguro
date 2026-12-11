@@ -8,7 +8,7 @@ import { listPeople } from '@domain/person/api/list-people.service';
 import { CreatePersonModal } from '@domain/person/components/CreatePersonModal';
 import { maskCpfForDisplay } from '@domain/person/cpf';
 import { filterPeople } from '@domain/person/people-search';
-import type { Person } from '@domain/person/person.type';
+import { isPeopleList, type Person } from '@domain/person/person.type';
 
 import { createInvolvement } from '../api/create-involvement.service';
 import { type Involvement, INVOLVEMENT_LABELS, isInvolvementType } from '../involvement.type';
@@ -59,9 +59,7 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
                     return;
 
                 if (!response || typeof response !== 'object' || hasServiceError(response)
-                    || response.statusCode !== 200 || !Array.isArray(response.data?.people)
-                    || !response.data.people.every(person => person && Number.isSafeInteger(person.id)
-                        && typeof person.name === 'string' && typeof person.cpf === 'string')) {
+                    || response.statusCode !== 200 || !isPeopleList(response.data?.people)) {
                     setPeople(current => ({ ...current, status: 'error' }));
                     return;
                 }
@@ -216,7 +214,7 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
                         validateStatus={personError ? 'error' : undefined}
                         extra={(
                             <>
-                                <div>Busque por nome ou pelo início do CPF.</div>
+                                <div>Mesmo final? Busque pelos 11 dígitos.</div>
                                 <Button
                                     ref={createPersonButton}
                                     htmlType="button"
@@ -263,7 +261,7 @@ export function InvolvementForm({ recordId, involvements, onAttempt, onSaved, on
                             popupClassName="involvement-person-options"
                             loading={people.status === 'loading'}
                             disabled={isSending || people.status !== 'ready'}
-                            placeholder="Selecione uma pessoa"
+                            placeholder="Busque por nome ou CPF"
                             notFoundContent={items.length === 0 ? 'Nenhuma pessoa cadastrada.' : 'Nenhuma pessoa encontrada.'}
                         />
                     </Form.Item>

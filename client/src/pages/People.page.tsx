@@ -9,7 +9,7 @@ import { listPeople } from '@domain/person/api/list-people.service';
 import { CreatePersonModal } from '@domain/person/components/CreatePersonModal';
 import { PersonModal } from '@domain/person/components/PersonModal';
 import { filterPeople } from '@domain/person/people-search';
-import type { Person } from '@domain/person/person.type';
+import { isPeopleList, type Person } from '@domain/person/person.type';
 import dayjs from 'dayjs';
 
 const COLUMNS: TableColumnsType<Person.Model> = [
@@ -56,13 +56,16 @@ export function People() {
                 return;
 
             if (!response || typeof response !== 'object' || hasServiceError(response)
-                || response.statusCode !== 200 || !Array.isArray(response.data?.people)) {
+                || response.statusCode !== 200 || !isPeopleList(response.data?.people)) {
                 setListState('error');
                 return;
             }
 
             setPeople(response.data.people);
             setListState('ready');
+        }).catch(() => {
+            if (active)
+                setListState('error');
         });
 
         return () => { active = false; };

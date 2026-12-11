@@ -218,11 +218,11 @@ M1 cobre busca e privacidade, M2 cobre edição e M3 cobre cadastro no detalhe. 
 - [x] M1, M2, M3 e C1 verificadas na regressão integrada, com indicadores e gráficos consistentes com as listagens da API.
 - [x] Tipos, lint, testes e build aprovados. O build concluiu com aviso não bloqueante de tamanho de chunk.
 - [x] Cenários manuais realizados e evidências registradas em Markdown.
-- [ ] Entrega pronta para o preenchimento do formulário obrigatório de encerramento pelo participante do teste técnico.
+- [x] Validações concluídas para entrega.
 
 ## 9. Riscos e questões pendentes
 
-- O formulário de Empresas passou a validar apenas a presença e o comprimento do CNPJ. Uma entrada de 14 caracteres com letras pode chegar à API, que mantém a exigência de 14 dígitos. A resolução deve preservar a validação de formato no fluxo de cadastro e edição.
+- O formulário compartilhado de cadastro e edição de Empresas valida o CNPJ como uma sequência de 14 dígitos, sem pontuação, para seguir a [regra do backend](../server/src/Services/CompanyService.php). A [revalidação de REG-002](validation-evidence.md#revalidação-do-formato-do-cnpj) confirmou o bloqueio da entrada com letra e a gravação com o CNPJ corrigido.
 - Usar a linha de base de P0 para separar falhas preexistentes de regressões e identificar verificações pendentes.
 - A validação REST depende da disponibilidade do ambiente local configurado conforme o README. Os casos de concorrência e falha após gravação requerem dados fictícios e condições controladas de teste.
 - O [Design Plan](design-plan.md#9-riscos-e-mitigação) cobre latência, volume da consulta integral, privacidade e duplicidade. A execução deve confirmar as mitigações sem ampliar o contrato da API.

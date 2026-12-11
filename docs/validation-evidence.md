@@ -335,7 +335,9 @@ Validação manual registrada nos cenários abaixo.
 - **Status:** Aprovado.
 - **Evidências:**
 
-![Pessoa cadastrada e selecionada no relato antes da confirmação do vínculo](./evidences/phase-3/m3-record-registration/M3-002-add-person-in-report-screen.png)
+![Pessoa recém-cadastrada selecionada como Testemunha antes da confirmação do vínculo](./evidences/phase-3/m3-record-registration/M3-002-add-person-in-report-screen.png)
+
+A captura ilustra a seleção automática antes da confirmação, em um fluxo com o papel Testemunha e o botão de vínculo habilitado. A recuperação do GET de Pessoas e a preservação do papel Relatante constam no resultado escrito acima.
 
 #### Falha no envio do vínculo
 
@@ -391,7 +393,9 @@ A captura documenta o estado da interface. O histórico de rede visível não is
 - **Resultado obtido:** Ao retornar ao Dashboard, os indicadores e os gráficos refletiram as alterações na base. Em relação à captura de [DASH-001](#dash-001--exibição-e-consistência-dos-indicadores), os totais de Relatos e Pessoas aumentaram, e o total de Empresas permaneceu igual. A rosca passou a exibir relatos arquivados e as barras refletiram o aumento de relatos em Rigel Serviços Ltda.
 - **Status:** Aprovado.
 
-![Dashboard após as alterações nos cadastros](./evidences/dashboard/DASH-005-updated-dashboard.png)
+![Dashboard com aumento nos totais de Relatos e Pessoas e três empresas](./evidences/dashboard/DASH-005-updated-dashboard.png)
+
+A comparação com DASH-001 documenta a atualização de Relatos e Pessoas. A variação do total de Empresas está registrada em [REG-002](#reg-002--empresas).
 
 ### DASH-006 — Consultas de listagem e ausência de N+1
 
@@ -437,6 +441,15 @@ A captura anterior é compartilhada com [REG-001](#reg-001--dashboard).
 
 ![Dashboard após a exclusão de uma empresa e a edição do status de um relato](./evidences/regression/REG-002-003-dashboard-updated.png)
 
+#### Revalidação do formato do CNPJ
+
+- **Passos executados:** nos formulários de cadastro e edição de Empresas, tentar salvar com um CNPJ fictício de 14 caracteres contendo uma letra. Corrigir o campo para um CNPJ fictício de 14 dígitos e repetir a gravação.
+- **Resultado esperado:** em ambos os formulários, a validação indica o erro no campo e bloqueia a submissão inválida. Após a correção, a gravação é concluída.
+- **Resultado obtido:** o cadastro e a edição bloquearam a entrada com letra e permitiram salvar com o CNPJ corrigido.
+- **Status:** Aprovado.
+
+![Mensagem de validação numérica do CNPJ no formulário de cadastro de empresa](./evidences/regression/REG-002-cnpj-validation.png)
+
 ### REG-003 — Relatos
 
 - **Objetivo:** verificar as operações de BASE-003, o acesso ao detalhe e o reflexo das gravações na C1.
@@ -466,15 +479,15 @@ A [comparação visual de REG-001 e REG-002](#reg-002--empresas) documenta a mud
 - A suíte passou de 55 testes em 8 arquivos na Fase 3 para 67 testes em 9 arquivos na execução final, incluindo 12 casos da C1.
 - O Dashboard usa três efeitos de consulta independentes e ignora resultados após a limpeza do efeito. O ponto de entrada atual monta a aplicação sem `StrictMode`. As coleções integrais são uma característica dos endpoints existentes. O indicador de Pessoas mantém apenas a contagem em estado. Os gráficos usam status, identificadores e nomes de empresas.
 - A agregação e a ordenação do Dashboard são recalculadas quando outra consulta atualiza a página, mesmo com as mesmas coleções de empresas e relatos. O custo adicional ocorre no navegador e não gera requisições. A relevância depende do volume das coleções.
-- As 41 imagens referenciadas existem. As cinco capturas do Dashboard representam a estrutura, a legibilidade, o estado parcial e a atualização exibidos pela solução. DASH-005 mostra acréscimos em Relatos e Pessoas, com o total de Empresas igual ao de DASH-001. A redução do total de Empresas após a exclusão foi registrada em REG-002.
+- As 42 imagens referenciadas existem. As cinco capturas do Dashboard representam a estrutura, a legibilidade, o estado parcial e a atualização exibidos pela solução. DASH-005 mostra acréscimos em Relatos e Pessoas, com o total de Empresas igual ao de DASH-001. A redução do total de Empresas após a exclusão foi registrada em REG-002.
 
 ### Execução final
 
-Executar na raiz do repositório com o serviço `frontend` ativo.
+Verificações executadas na raiz do repositório com o serviço `frontend` ativo após a correção da validação de CNPJ.
 
 | Verificação | Comando | Resultado esperado | Resultado obtido | Status |
 | --- | --- | --- | --- | --- |
 | Tipos | `docker compose exec frontend pnpm exec tsc --noEmit -p tsconfig.app.json` | Sem erros de tipos. | Nenhum diagnóstico foi exibido. | Aprovado |
 | Lint | `docker compose exec frontend pnpm run lint` | Sem erros, com lint executado sem correção automática. | `eslint .` concluiu sem diagnósticos. | Aprovado |
-| Testes | `docker compose exec frontend pnpm test` | Suíte aprovada, com 67 casos esperados em 9 arquivos. | 67 testes em 9 arquivos passaram em 7,67 s. | Aprovado |
-| Build | `docker compose exec frontend pnpm run build` | TypeScript e bundle Vite concluídos. | 3.898 módulos transformados em 4 min 27 s. O JavaScript principal ficou com 1.317,15 kB minificado e 414,53 kB com gzip. | Aprovado |
+| Testes | `docker compose exec frontend pnpm test` | Suíte aprovada, com 67 casos esperados em 9 arquivos. | 67 testes em 9 arquivos passaram em 6,63 s. | Aprovado |
+| Build | `docker compose exec frontend pnpm run build` | TypeScript e bundle Vite concluídos. | 3.899 módulos transformados. O build concluiu em 5 min 14 s. O JavaScript principal ficou com 1.317,43 kB minificado e 414,58 kB com gzip. O Vite emitiu aviso de tamanho de chunk. | Aprovado com aviso |
