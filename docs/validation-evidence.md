@@ -179,9 +179,9 @@ Validação manual registrada nos cenários abaixo.
 - **Status:** Aprovado.
 - **Evidências:**
 
-![Fulano listado como Relatante no relato nº 2](./evidences/people/ENV-001-01-fulano-selected-rapporteur.png)
+![Fulano listado como Relatante no relato nº 2](./evidences/involvements/ENV-001-01-fulano-selected-rapporteur.png)
 
-![Fulano listado como Testemunha no relato nº 1](./evidences/people/ENV-001-02-fulano-selected-witness.png)
+![Fulano listado como Testemunha no relato nº 1](./evidences/involvements/ENV-001-02-fulano-selected-witness.png)
 
 ### ENV-002 — Prevenção de vínculos duplicados
 
@@ -193,9 +193,9 @@ Validação manual registrada nos cenários abaixo.
 - **Status:** Aprovado.
 - **Evidências:**
 
-![Opção de Fulano desabilitada no seletor, com indicação do papel atual](./evidences/people/ENV-002-01-fulano-disabled.png)
+![Opção de Fulano desabilitada no seletor, com indicação do papel atual](./evidences/involvements/ENV-002-01-fulano-disabled.png)
 
-![Botão Vincular pessoa desabilitado com Pessoa 2 selecionada, já vinculada como Testemunha](./evidences/people/ENV-002-02-fulano-button%20disabled.png)
+![Botão Vincular pessoa desabilitado com Pessoa 2 selecionada, já vinculada como Testemunha](./evidences/involvements/ENV-002-02-fulano-button%20disabled.png)
 
 #### Conflito com a consulta desatualizada
 
@@ -205,9 +205,9 @@ Validação manual registrada nos cenários abaixo.
 - **Status:** Aprovado. A prevenção de duplicidade foi validada pela interface e pela API, incluindo a atualização da lista após o conflito.
 - **Evidências:**
 
-![POST de vínculo rejeitado com HTTP 409, aviso de duplicidade, ação Consultar novamente e campos preservados](./evidences/people/ENV-002-03-error-409.png)
+![POST de vínculo rejeitado com HTTP 409, aviso de duplicidade, ação Consultar novamente e campos preservados](./evidences/involvements/ENV-002-03-error-409.png)
 
-![Lista de envolvidos atualizada após a reconsulta, com o vínculo único e o aviso de que a tentativa anterior foi recusada por duplicidade](./evidences/people/ENV-002-04-conflict-refresh.png)
+![Lista de envolvidos atualizada após a reconsulta, com o vínculo único e o aviso de que a tentativa anterior foi recusada por duplicidade](./evidences/involvements/ENV-002-04-conflict-refresh.png)
 
 ### ENV-003 — Classificação de anonimato
 
@@ -219,11 +219,11 @@ Validação manual registrada nos cenários abaixo.
 - **Status:** Aprovado.
 - **Evidências:**
 
-![Relato nº 5 classificado como Anônimo com a lista de envolvidos vazia](./evidences/people/ENV-003-01-report-without-any-involvement.png)
+![Relato nº 5 classificado como Anônimo com a lista de envolvidos vazia](./evidences/involvements/ENV-003-01-report-without-any-involvement.png)
 
-![Relato nº 5 ainda classificado como Anônimo com envolvidos e sem Relatante](./evidences/people/ENV-003-02-report-without-rapporteur.png)
+![Relato nº 5 ainda classificado como Anônimo com envolvidos e sem Relatante](./evidences/involvements/ENV-003-02-report-without-rapporteur.png)
 
-![Relato nº 5 classificado como Identificado após o primeiro vínculo de Relatante](./evidences/people/ENV-003-03-report-with-rapporteur.png)
+![Relato nº 5 classificado como Identificado após o primeiro vínculo de Relatante](./evidences/involvements/ENV-003-03-report-with-rapporteur.png)
 
 ### ENV-004 — Validações complementares
 
@@ -235,11 +235,11 @@ Validação manual registrada nos cenários abaixo.
 - **Status:** Aprovado.
 - **Evidências:**
 
-![Aviso de relato indisponível e ação Voltar para relatos](./evidences/people/ENV-004-01-access-with-an-invalid-id.png)
+![Aviso de relato indisponível e ação Voltar para relatos](./evidences/involvements/ENV-004-01-access-with-an-invalid-id.png)
 
-![Vínculo salvo com aviso de falha na atualização dos envolvidos](./evidences/people/ENV-004-02-error-to-get-involvements.png)
+![Vínculo salvo com aviso de falha na atualização dos envolvidos](./evidences/involvements/ENV-004-02-error-to-get-involvements.png)
 
-![Consulta de envolvidos restabelecida, com resposta HTTP 200 e tabela atualizada](./evidences/people/ENV-004-03-error-to-get-involvements.png)
+![Consulta de envolvidos restabelecida, com resposta HTTP 200 e tabela atualizada](./evidences/involvements/ENV-004-03-error-to-get-involvements.png)
 
 ## Funcionalidades complementares
 
@@ -262,9 +262,9 @@ Validação manual registrada nos cenários abaixo.
 - **Status:** Aprovado.
 - **Evidências:**
 
-![Busca por nome na página Pessoas](./evidences/people/M1-001-01-search-person-by-name.png)
+![Busca por nome na página Pessoas](./evidences/phase-3/m1-search/M1-001-01-search-person-by-name.png)
 
-![Busca por CPF na página Pessoas](./evidences/people/M1-001-02-search-person-by-doc.png)
+![Busca por CPF na página Pessoas](./evidences/phase-3/m1-search/M1-001-02-search-person-by-doc.png)
 
 ### M1-002 — Homônimos, privacidade e navegação
 
@@ -276,9 +276,9 @@ Validação manual registrada nos cenários abaixo.
 - **Status:** Aprovado.
 - **Evidências:**
 
-![Busca por nome no seletor do relato com CPF parcialmente mascarado](./evidences/people/M1-002-01-search-person-by-name.png)
+![Busca por nome no seletor do relato com CPF parcialmente mascarado](./evidences/phase-3/m1-search/M1-002-01-search-person-by-name.png)
 
-![Busca por CPF no seletor do relato com documento parcialmente mascarado na opção](./evidences/people/M1-002-02-search-person-by-doc.png)
+![Busca por CPF no seletor do relato com documento parcialmente mascarado na opção](./evidences/phase-3/m1-search/M1-002-02-search-person-by-doc.png)
 
 ### M2-001 — Edição, persistência e busca
 
@@ -290,7 +290,7 @@ Validação manual registrada nos cenários abaixo.
 - **Status:** Aprovado.
 - **Evidências:**
 
-![Cadastro exibido na listagem após a atualização do nome](./evidences/people/M2-001-update-name-person.png)
+![Cadastro exibido na listagem após a atualização do nome](./evidences/phase-3/m2-person-editing/M2-001-update-name-person.png)
 
 ### M2-002 — Validação, conflito e cancelamento
 
@@ -302,7 +302,7 @@ Validação manual registrada nos cenários abaixo.
 - **Status:** Aprovado.
 - **Evidências:**
 
-![Mensagem de conflito de CPF no modal de edição](./evidences/people/M2-002-error-to-update-cpf.png)
+![Mensagem de conflito de CPF no modal de edição](./evidences/phase-3/m2-person-editing/M2-002-error-to-update-cpf.png)
 
 ### M2-003 — Vínculos existentes e interface
 
@@ -323,7 +323,7 @@ Validação manual registrada nos cenários abaixo.
 - **Status:** Aprovado.
 - **Evidências:**
 
-![Conflito de CPF no modal de cadastro aberto pelo relato](./evidences/people/M3-001-error-cpf.png)
+![Conflito de CPF no modal de cadastro aberto pelo relato](./evidences/phase-3/m3-record-registration/M3-001-error-cpf.png)
 
 ### M3-002 — Cadastro, busca e confirmação do vínculo
 
@@ -335,7 +335,7 @@ Validação manual registrada nos cenários abaixo.
 - **Status:** Aprovado.
 - **Evidências:**
 
-![Pessoa cadastrada e selecionada no relato antes da confirmação do vínculo](./evidences/people/M3-002-add-person-in-report-screen.png)
+![Pessoa cadastrada e selecionada no relato antes da confirmação do vínculo](./evidences/phase-3/m3-record-registration/M3-002-add-person-in-report-screen.png)
 
 #### Falha no envio do vínculo
 
